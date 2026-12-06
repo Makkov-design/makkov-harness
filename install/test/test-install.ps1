@@ -301,6 +301,7 @@ try {
       $env:MAKKOV_HARNESS_TEST = '1'; $env:MAKKOV_HARNESS_TEST_STOP = 'u-restore'
       try { & $sUninst -Agent codex -Project $proj 2>$null | Out-Null } catch { }
       Remove-Item Env:\MAKKOV_HARNESS_TEST, Env:\MAKKOV_HARNESS_TEST_STOP
+      Check 'the uninstall stopped (its manifest is still there)' { Test-Path (Join-Path $proj '.makkov-harness\install-codex.txt') }
     }
     & $sUninst -Agent codex -Project $proj | Out-Null
     if ($kind -eq 'shared-reversed') { & $sUninst -Agent copilot -Project $proj | Out-Null }

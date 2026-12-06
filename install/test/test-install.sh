@@ -269,6 +269,7 @@ for kind in plain update shared shared-reversed stopped; do
   [ "$kind" = shared ] && bash "$src/$ru" copilot "$proj" >/dev/null
   if [ "$kind" = stopped ]; then
     set +e; MAKKOV_HARNESS_TEST=1 MAKKOV_HARNESS_TEST_STOP=u-restore bash "$src/$ru" codex "$proj" >/dev/null 2>&1; set -e
+    check "the uninstall stopped (its manifest is still there)" "[ -f '$proj/.makkov-harness/install-codex.txt' ]"
   fi
   bash "$src/$ru" codex "$proj" >/dev/null
   [ "$kind" = shared-reversed ] && bash "$src/$ru" copilot "$proj" >/dev/null
