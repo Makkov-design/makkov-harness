@@ -112,7 +112,10 @@ export function install({ repo, agent, project, scope: scopeArg, dry, update, fo
     }
   }
   const skillLines = (name) => fpOf[name].map((f) => `skill=${name} ${f}`);
-  const ours = (name, fps) => fps.some((f) => fpOf[name].includes(f));
+  // A copy exactly like ours counts as ours only when an install here lists the skill: one no install recorded was put
+  // there by someone else (another installer, such as `npx skills add`), so it is set aside and put back like yours.
+  const listed = (name) => [...earlier].some((l) => l === `skill=${name}` || l.startsWith(`skill=${name} `));
+  const ours = (name, fps) => fps.some((f) => fpOf[name].includes(f)) && listed(name);
   const earlierHas = (name, fps) => fps.some((f) => !L.EMPTY_PRINTS.includes(f) && earlier.has(`skill=${name} ${f}`));
 
   // Folders this install creates, so the uninstaller can take them away again once they are empty.
@@ -161,9 +164,9 @@ export function install({ repo, agent, project, scope: scopeArg, dry, update, fo
   for (const n of fs.readdirSync(state)) if (/^install-.*\.txt\.new$/.test(n)) fs.rmSync(L.join(state, n), { force: true });
   fs.rmSync(rules + '.mh-tmp', { force: true }); fs.rmSync(original + '.mh-tmp', { force: true });
 
-  // 1. Skills: a copy that is already ours stays; the copy an earlier install put there is replaced; one from before
-  // 0.5.0 goes to backups/<date>/earlier-harness/; anything else (yours) to backups/<date>/skills/, put back by the
-  // uninstaller. Each copy goes to a temporary name first and is then renamed.
+  // 1. Skills: a copy that is already ours (and recorded here) stays; the copy an earlier install put there is replaced;
+  // one from before 0.5.0 goes to backups/<date>/earlier-harness/; anything else (yours, or a copy like ours another
+  // installer put there) to backups/<date>/skills/, put back by the uninstaller. Each copy goes to a temporary name first and is then renamed.
   const copied = [], backed = [], older = [], dropped = [];
   if (skillsDir) {
     L.mkdirp(skillsDir);

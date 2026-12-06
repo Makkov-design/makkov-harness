@@ -134,6 +134,9 @@ $why = Test-MhCheckLinks $Project ([bool]$FollowLinks) $skillsDir $rules; if ($w
 
 # What earlier installs into this skills folder put there, from every manifest that points at it.
 $earlier = @()
+# Whether an install here (of any agent on this skills folder) lists the skill: a copy exactly like ours that no
+# install recorded was put there by someone else (another installer, such as `npx skills add`), so it is not ours.
+function Test-MhListed([string]$Name) { @($earlier | Where-Object { $_ -eq "skill=$Name" -or $_.StartsWith("skill=$Name ") }).Count -gt 0 }
 if ($skillsDir) {
   foreach ($m in Get-Manifests) {
     $o = Read-MhManifest $m.FullName
@@ -180,7 +183,7 @@ if ($DryRun) {
     $name = $src.Name; $dst = Join-Path $skillsDir $name
     if (-not (Test-Path -LiteralPath $dst)) { Write-Output "  would copy $name to $dst"; continue }
     $ids = Get-MhTreeIds $dst
-    if ($ids -contains $idOf[$name]) { }
+    if ($ids -contains $idOf[$name] -and (Test-MhListed $name)) { }
     elseif (@($ids | Where-Object { $earlier -contains "skill=$name $_" }).Count) { Write-Output "  would update $dst (a copy this harness put there)" }
     elseif ($earlier -contains "skill=$name") { Write-Output "  would move $dst (from an install before 0.5.0) to $(Join-Path (Join-Path $backupRoot 'earlier-harness') $name)" }
     else { Write-Output "  would move your $dst to $(Join-Path (Join-Path $backupRoot 'skills') $name), then copy ours" }
@@ -203,12 +206,13 @@ foreach ($t in @(Get-ChildItem -LiteralPath $state -Force -Filter 'install-*.txt
 foreach ($t in "$rules.mh-tmp", "$original.mh-tmp") { if ([IO.File]::Exists($t)) { Remove-Item -LiteralPath $t -Force } }
 
 # 1. Skills.
-# - a copy that is already exactly ours is left as it is;
+# - a copy that is already exactly ours, and that an install here recorded, is left as it is;
 # - the copy an earlier install of this harness put there is replaced;
 # - a folder an install from before 0.5.0 put there (no fingerprint recorded, so it may have been edited) is
 #   moved to backups\<date>\earlier-harness\ and left there;
-# - anything else (your own skill, or ours that you edited) is moved to backups\<date>\skills\ and put back
-#   by the uninstaller. Nothing is deleted that might be yours.
+# - anything else (your own skill, ours that you edited, or a copy exactly like ours that another installer put
+#   there, such as `npx skills add`) is moved to backups\<date>\skills\ and put back by the uninstaller.
+#   Nothing is deleted that might be yours.
 # Each copy goes to a temporary name first and is then renamed, so an interrupted copy is never taken for yours.
 $copied = @(); $backed = @(); $older = @(); $dropped = @()
 if ($skillsDir) {
@@ -220,7 +224,7 @@ if ($skillsDir) {
     $copy = $true
     if (Test-Path -LiteralPath $dst) {
       $ids = Get-MhTreeIds $dst
-      if ($ids -contains $idOf[$name]) {
+      if ($ids -contains $idOf[$name] -and (Test-MhListed $name)) {
         $copy = $false
       } elseif (@($ids | Where-Object { $MhEmptyIds -notcontains $_ -and $earlier -contains "skill=$name $_" }).Count) {
         Remove-MhSkill $dst

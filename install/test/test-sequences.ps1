@@ -82,7 +82,7 @@ try {
       $am = @{ Agent = $a }; if ($proj) { $am.Project = $proj }
       $im = Pick $impls
       if ($op -eq 'uninstall') {
-        $script_ = $scripts[$im].uninstall; $points = @('u-skills', 'u-rules')
+        $script_ = $scripts[$im].uninstall; $points = @('u-restore', 'u-skills', 'u-rules')
         if (-not (Test-Path -LiteralPath (Join-Path $base ".makkov-harness\install-$a.txt"))) { continue }
       } else {
         $script_ = $scripts[$im].install; $points = @('skill', 'skills', 'rules')

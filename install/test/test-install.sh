@@ -246,6 +246,38 @@ bash "$src/$ru" codex "$proj" >/dev/null
 check "the uninstall restores no old harness copy" "[ ! -e '$proj/.agents/skills/animate' ]"
 rm -rf "$home" "$proj" "$src"
 
+# A skill folder already there with exactly our content, put there by another installer (`npx skills add` copies
+# skills/ into .agents/skills/ and writes skills-lock.json): not the harness's to delete. The uninstall leaves the
+# folder as it was: also after an update replaced it with a newer version, with two agents on one skills folder
+# (uninstalled in either order), and when the uninstall is stopped right after it put the folder back and run again.
+src="$(harness_copy)"
+for kind in plain update shared shared-reversed stopped; do
+  home="$(tmp)"; proj="$(tmp)"; export HOME="$home"
+  echo "codex project over a design-md-library another installer put there ($kind)"
+  mkdir -p "$proj/.agents/skills"; cp -R "$src/skills/design-md-library" "$proj/.agents/skills/"
+  printf '{"skills":["design-md-library"]}\n' > "$proj/skills-lock.json"
+  before="$(tree "$proj")"
+  bash "$src/$ri" codex "$proj" >/dev/null
+  case "$kind" in shared*) bash "$src/$ri" copilot "$proj" >/dev/null ;; esac
+  check "the folder is there with our content" "[ \"\$(tree '$proj/.agents/skills/design-md-library')\" = \"\$(tree '$src/skills/design-md-library')\" ]"
+  if [ "$kind" = update ]; then
+    cp -R "$src/skills/design-md-library" "$home/dml-orig"
+    echo "new in this version" > "$src/skills/design-md-library/CHANGES.md"
+    sleep 1; bash "$src/$ri" codex "$proj" >/dev/null
+    check "the update put the newer version in" "[ -f '$proj/.agents/skills/design-md-library/CHANGES.md' ]"
+  fi
+  [ "$kind" = shared ] && bash "$src/$ru" copilot "$proj" >/dev/null
+  if [ "$kind" = stopped ]; then
+    set +e; MAKKOV_HARNESS_TEST=1 MAKKOV_HARNESS_TEST_STOP=u-restore bash "$src/$ru" codex "$proj" >/dev/null 2>&1; set -e
+  fi
+  bash "$src/$ru" codex "$proj" >/dev/null
+  [ "$kind" = shared-reversed ] && bash "$src/$ru" copilot "$proj" >/dev/null
+  check "the uninstall leaves the folder as it was" "[ \"\$(tree '$proj')\" = \"\$before\" ]"
+  if [ "$kind" = update ]; then rm -rf "$src/skills/design-md-library"; mv "$home/dml-orig" "$src/skills/design-md-library"; fi
+  rm -rf "$home" "$proj"
+done
+rm -rf "$src"
+
 # An install made by the released 0.5.0 installer: this version updates it and uninstalls it cleanly.
 old="$(harness_copy)"; cp "$repo/install/test/legacy-0.5.0/install.sh" "$old/install/install.sh"
 home="$(tmp)"; proj="$(tmp)"; export HOME="$home"

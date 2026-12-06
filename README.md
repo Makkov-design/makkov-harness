@@ -223,7 +223,7 @@ The harness is also [listed on skills.sh](https://skills.sh/makkov-design/makkov
 npx skills add Makkov-design/makkov-harness
 ```
 
-That gives you the skills only: no routing map, no install gate and no uninstall that puts your files back. For the whole harness, use the plugin or `npx makkov-harness install` above. Pick one route per folder: an install of the harness takes over a skill folder the CLI put there with the same content, and its uninstall then removes it, so remove those with `npx skills remove` first. The `skills` CLI sends anonymous usage data unless `DISABLE_TELEMETRY=1` is set; the harness itself sends none.
+That gives you the skills only: no routing map, no install gate and no uninstall that puts your files back. For the whole harness, use the plugin or `npx makkov-harness install` above. Pick one route per folder, so two tools do not update the same skills. If you do install the harness over skills the CLI put there, it sets those folders aside and its uninstall puts them back as they were. The `skills` CLI sends anonymous usage data unless `DISABLE_TELEMETRY=1` is set; the harness itself sends none.
 
 ## Companion plugins, reviewed and pinned
 
