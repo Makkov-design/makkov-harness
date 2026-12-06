@@ -4,6 +4,10 @@ Every notable change to makkov-harness, newest first. The format follows [Keep a
 
 ## [Unreleased]
 
+## [0.6.3] - 2026-12-06
+
+Ask your agent to find a skill, and it shows you a short, checked list from skills.sh instead of installing on its own. The 17 skills alone can also come from the `skills` CLI.
+
 ### Added
 
 - `third-party-install-guard` finds skills when the user asks for one ("find a skill for X"). It searches skills.sh with a plain HTTP request (the endpoint the `skills` CLI calls) and runs no CLI. It shows at most three candidates with publisher, installs and partner audits, and installs only the one the user picks, after the full review, pinned to the reviewed commit. It never searches on its own when no route fits, and never uses `npx skills add … -y`. `ROUTING.md` points that request at the skill.
@@ -342,7 +346,8 @@ The first public release.
 - A weekly upstream watch that flags new versions of the pinned companions in one issue.
 - The website on GitHub Pages, the brand mark and wordmark, an MIT license, issue and pull request templates and a code of conduct.
 
-[Unreleased]: https://github.com/Makkov-design/makkov-harness/compare/v0.6.2...HEAD
+[Unreleased]: https://github.com/Makkov-design/makkov-harness/compare/v0.6.3...HEAD
+[0.6.3]: https://github.com/Makkov-design/makkov-harness/compare/v0.6.2...v0.6.3
 [0.6.2]: https://github.com/Makkov-design/makkov-harness/compare/v0.6.1...v0.6.2
 [0.6.1]: https://github.com/Makkov-design/makkov-harness/compare/v0.6.0...v0.6.1
 [0.6.0]: https://github.com/Makkov-design/makkov-harness/compare/v0.5.0...v0.6.0
