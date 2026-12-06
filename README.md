@@ -215,6 +215,16 @@ What goes where, per tool: [`INSTALL.md`](INSTALL.md) and [`COMPATIBILITY.md`](C
 
 A chat app cannot run installers or hooks, and rich-report needs Claude: you get html-report instead.
 
+### Only the skills, with the skills CLI
+
+The harness is also [listed on skills.sh](https://skills.sh/makkov-design/makkov-harness), so the `skills` CLI from Vercel can copy its 17 skills into any agent it supports:
+
+```
+npx skills add Makkov-design/makkov-harness
+```
+
+That gives you the skills only: no routing map, no install gate and no uninstall that puts your files back. For the whole harness, use the plugin or `npx makkov-harness install` above. Pick one route per folder: an install of the harness takes over a skill folder the CLI put there with the same content, and its uninstall then removes it, so remove those with `npx skills remove` first. The `skills` CLI sends anonymous usage data unless `DISABLE_TELEMETRY=1` is set; the harness itself sends none.
+
 ## Companion plugins, reviewed and pinned
 
 <p align="center"><a href="https://makkov-design.github.io/makkov-harness/#gate"><img src=".github/assets/review.gif" alt="Checked at the gate: a scan line passes down ten reviewed components, each pinned to a version and marked green, with Impeccable yellow; 10 reviewed, 9 green, 1 yellow, 0 red." width="100%"></a></p>

@@ -121,6 +121,8 @@ It reads the manifest the installer wrote (`.makkov-harness/install-<agent>.txt`
 
 Limits worth knowing:
 
+- Skills only, with the `skills` CLI from skills.sh (`npx skills add Makkov-design/makkov-harness`): it copies the 17 skills and nothing else (no routing map, no install gate, no manifest for this uninstaller), and it sends anonymous usage data unless `DISABLE_TELEMETRY=1` is set. Use one route per folder. When the skills folder already holds harness skills that the CLI put there (a `skills-lock.json` next to it names `Makkov-design/makkov-harness`), tell the user before installing: an install takes over a folder whose content matches ours, and its uninstall then deletes it. Suggest `npx skills remove <skill>` first.
+
 - Use installers of this version or newer on a folder this version installed into. The installers of 0.5.0 and earlier do not know the per-agent backup folders, the record of folders the install created or the shared-file rules, so a run of theirs on such a folder can leave things for you to delete by hand.
 - An instructions file with more than one hard link is written in place, so every name keeps the same file; any other file is replaced in one step, so an interruption never leaves half of it.
 - On macOS and Linux, a home or project path that contains a backslash (`\`) is read back from a manifest as a Windows path; such paths are not supported.
