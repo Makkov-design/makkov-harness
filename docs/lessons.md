@@ -5,6 +5,7 @@ Short records of what a change taught, so the next change does not relearn it. N
 ## 2026-12-06 · Installers next to another skill installer
 
 - **Test with the folder another tool already wrote.** The sequence tests start from folders this harness wrote or from the person's own skills that differ from ours. A copy with the same content that another installer put there (the `skills` CLI from skills.sh) was missing from them. The harness install takes such a folder over as its own and records it in the manifest, and its uninstall then deletes it, although the other tool still lists it. This change only documents it (one route per folder, README.md and INSTALL.md). Making the uninstall leave such a folder needs a scenario in both installer suites first, seen failing on the current installers, then the fix in all three.
+- **Hash generated files from what git stores, not from a Windows working tree.** `fingerprints.mjs --write` ran in a checkout where some skills had CRLF line ends, and rewrote the fingerprints of five skills this change never touched. The local test passed because its line-end guard looks at one file only; CI, on LF, failed. Run the script in a checkout with `core.autocrlf=false` (CONTRIBUTING.md says so). The stronger fix, reading the files from the git index, is left for a change to `install/node/`.
 
 ## 2026-11-24 · Install gate: no rule that passes
 
