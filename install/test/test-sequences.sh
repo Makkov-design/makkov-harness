@@ -97,7 +97,7 @@ for n in $(seq 1 "$runs_total"); do
     pick install install update uninstall uninstall; op="$picked"
     stop=""; [ $((RANDOM % 4)) = 0 ] && stop=yes
     sc=""
-    if [ "$op" = uninstall ]; then run_cmd "$im" uninstall "$a" "$p" ""; points=(u-skills u-rules)
+    if [ "$op" = uninstall ]; then run_cmd "$im" uninstall "$a" "$p" ""; points=(u-restore u-skills u-rules)
       [ -f "$base/.makkov-harness/install-$a.txt" ] || continue
     else [ "$op" = update ] && [ $((RANDOM % 2)) = 0 ] && sc=design
       run_cmd "$im" install "$a" "$p" "$sc"; points=(skill skills rules)

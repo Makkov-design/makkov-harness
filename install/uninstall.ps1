@@ -52,7 +52,8 @@ if (-not (Test-Path -LiteralPath $manifest)) {
   exit 1
 }
 function Stop-Mh([string]$Why) { [Console]::Error.WriteLine($Why); [Console]::Error.WriteLine('Nothing was changed.'); exit 1 }
-# Test hook, inert in normal use (see install.ps1): u-skills = after the skills, u-rules = after the file.
+# Test hook, inert in normal use (see install.ps1): u-restore = after your skills are put back, u-skills = after the
+# skills, u-rules = after the file.
 function Test-Checkpoint([string]$Name) { if ($env:MAKKOV_HARNESS_TEST -eq '1' -and $env:MAKKOV_HARNESS_TEST_STOP -eq $Name) { [Console]::Error.WriteLine("(test) stopped after $Name"); exit 1 } }
 # On macOS and Linux no name with a \ in it under the skills folder or .makkov-harness (Find-MhBackslashName).
 $bad = Find-MhBackslashName @($skillsDir, $state)
@@ -158,6 +159,12 @@ if ($skillsDir) {
       }
     }
   }
+  # The harness's copies are gone: their records go before anything is put back, so a run after an interruption
+  # never takes a restored folder of yours (one exactly like ours, say) for the harness's copy.
+  if (-not $DryRun) {
+    $lines = @($lines | Where-Object { -not $_.StartsWith('skill=') })
+    [IO.File]::WriteAllLines("$manifest.new", [string[]]$lines, $MhUtf8); Move-Item -LiteralPath "$manifest.new" -Destination $manifest -Force
+  }
   foreach ($b in $myBackups) {
     if (-not (Test-Path -LiteralPath $b)) { continue }
     foreach ($d in @(Get-ChildItem -LiteralPath $b -Directory)) {
@@ -166,6 +173,7 @@ if ($skillsDir) {
       else { Write-Output "  restore your $($d.Name) to $dst"; if (-not $DryRun) { Move-MhDir $d.FullName $dst } }
     }
   }
+  Test-Checkpoint 'u-restore'
   # Copies an interrupted install left half made under a temporary name are the harness's own.
   if (Test-Path -LiteralPath $skillsDir -PathType Container) {
     foreach ($t in @(Get-ChildItem -LiteralPath $skillsDir -Force -Filter '.mh-tmp-*')) {

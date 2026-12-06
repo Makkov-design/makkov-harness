@@ -196,7 +196,7 @@ if [ "$dry" = 1 ]; then
     dst="$skills_dir/$name"
     if [ ! -e "$dst" ]; then echo "  would copy $name to $dst"; continue; fi
     fp_old="$(mh_fingerprint "$dst")"
-    if [ "$fp_old" = "$(fp_of "$name")" ]; then :
+    if [ "$fp_old" = "$(fp_of "$name")" ] && printf '%s' "$earlier" | grep -Eq "^skill=$name( |$)"; then :
     elif printf '%s' "$earlier" | grep -qx "skill=$name $fp_old"; then echo "  would update $dst (a copy this harness put there)"
     elif printf '%s' "$earlier" | grep -qx "skill=$name"; then echo "  would move $dst (from an install before 0.5.0) to $backup_root/earlier-harness/$name"
     else echo "  would move your $dst to $backup_root/skills/$name, then copy ours"; fi
@@ -221,12 +221,13 @@ write_manifest "$old_skills" "${old_backups}backup=$backup_root/skills
 rm -f "$state"/install-*.txt.new "$rules.mh-tmp" "$original.mh-tmp"
 
 # 1. Skills.
-# - a copy that is already exactly ours is left as it is;
+# - a copy that is already exactly ours, and that an install here recorded, is left as it is;
 # - the copy an earlier install of this harness put there is replaced;
 # - a folder an install from before 0.5.0 put there (no fingerprint recorded, so it may have been edited) is
 #   moved to backups/<date>/earlier-harness/ and left there;
-# - anything else (your own skill, or ours that you edited) is moved to backups/<date>/skills/ and put back
-#   by the uninstaller. Nothing is deleted that might be yours.
+# - anything else (your own skill, ours that you edited, or a copy exactly like ours that another installer put
+#   there, such as `npx skills add`) is moved to backups/<date>/skills/ and put back by the uninstaller.
+#   Nothing is deleted that might be yours.
 # Each copy goes to a temporary name first and is then renamed, so an interrupted copy is never taken for yours.
 copied="" backed="" older="" dropped=""
 if [ -n "$skills_dir" ]; then
@@ -238,7 +239,7 @@ if [ -n "$skills_dir" ]; then
     copy=1
     if [ -e "$dst" ] || [ -L "$dst" ]; then
       fp_old="$(mh_fingerprint "$dst")"
-      if [ "$fp_old" = "$(fp_of "$name")" ]; then
+      if [ "$fp_old" = "$(fp_of "$name")" ] && printf '%s' "$earlier" | grep -Eq "^skill=$name( |$)"; then
         copy=0
       elif [ "$fp_old" != "$MH_EMPTY_FP" ] && printf '%s' "$earlier" | grep -qx "skill=$name $fp_old"; then
         mh_drop "$dst"

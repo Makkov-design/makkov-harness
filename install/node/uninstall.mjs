@@ -108,6 +108,13 @@ export function uninstall({ repo, agent, project, dry, follow, out }) {
         s(`hand the backup record on to ${L.basename(o.file)}`); append(o.file, `backup=${b}`);
       }
     }
+    // The harness's copies are gone: their records go before anything is put back, so a run after an interruption
+    // never takes a restored folder of yours (one exactly like ours, say) for the harness's copy.
+    if (!dry) {
+      lines = lines.filter((l) => !l.startsWith('skill='));
+      fs.writeFileSync(manifest + '.new', lines.map((l) => l + os.EOL).join(''));
+      fs.renameSync(manifest + '.new', manifest);
+    }
     for (const b of myBackups) {
       if (!L.isDir(b)) continue;
       for (const n of fs.readdirSync(b).sort()) {
@@ -117,6 +124,7 @@ export function uninstall({ repo, agent, project, dry, follow, out }) {
         else { s(`restore your ${n} to ${dst}`); if (!dry) L.moveDir(L.join(b, n), dst); }
       }
     }
+    L.checkpoint('u-restore');
     // Copies an interrupted install left half made under a temporary name are the harness's own.
     if (L.isDir(skillsDir)) for (const n of fs.readdirSync(skillsDir)) if (n.startsWith('.mh-tmp-')) {
       s(`remove ${L.join(skillsDir, n)} (left by an interrupted install)`); if (!dry) L.removeTree(L.join(skillsDir, n));

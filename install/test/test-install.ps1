@@ -28,6 +28,15 @@ function Snap([string]$Dir) {
   (Get-ChildItem -LiteralPath $root -Recurse -File -Force | Where-Object { $_.FullName -notlike '*\.makkov-harness\install-*' } | Sort-Object FullName |
     ForEach-Object { $_.FullName.Substring($root.Length) + ' ' + (Get-FileHash -LiteralPath $_.FullName -Algorithm SHA256).Hash }) -join "`n"
 }
+# Everything listed under a folder, with hashes: equal listings mean nothing changed, manifests included.
+function Tree([string]$Dir) {
+  $root = (Resolve-Path -LiteralPath $Dir).ProviderPath
+  (@(Get-ChildItem -LiteralPath $root -Recurse -Force | ForEach-Object {
+    $r = $_.FullName.Substring($root.Length)
+    if ($_.Attributes -band [IO.FileAttributes]::ReparsePoint) { "$r -> link" }
+    elseif ($_.PSIsContainer) { "$r\" } else { "$r " + (Get-FileHash -LiteralPath $_.FullName -Algorithm SHA256).Hash }
+  }) | Sort-Object) -join "`n"
+}
 # A copy of the harness to edit (a newer version of a skill, a skill renamed upstream) without touching this one.
 function New-HarnessCopy { $d = New-Temp; Copy-Item (Join-Path $repo 'install'), (Join-Path $repo 'skills'), (Join-Path $repo 'ROUTING.md'), (Join-Path $repo 'cli'), (Join-Path $repo 'package.json') $d -Recurse; $d }
 $realHome = $env:USERPROFILE
@@ -264,6 +273,44 @@ try {
   Check 'the uninstall restores no old harness copy' { -not (Test-Path (Join-Path $proj '.agents\skills\animate')) }
   $env:USERPROFILE = $realHome; Remove-Item $h, $proj, $src -Recurse -Force
 
+  # A skill folder already there with exactly our content, put there by another installer (`npx skills add` copies
+  # skills/ into .agents/skills/ and writes skills-lock.json): not the harness's to delete. The uninstall leaves the
+  # folder as it was: also after an update replaced it with a newer version, with two agents on one skills folder
+  # (uninstalled in either order), and when the uninstall is stopped right after it put the folder back and run again.
+  $src = New-HarnessCopy; $sInst = Join-Path $src $ri; $sUninst = Join-Path $src $ru
+  $dml = Join-Path $src 'skills\design-md-library'
+  foreach ($kind in 'plain', 'update', 'shared', 'shared-reversed', 'stopped') {
+    $h = New-Temp; $proj = New-Temp; $env:USERPROFILE = $h
+    Write-Output "codex project over a design-md-library another installer put there ($kind)"
+    $skills = Join-Path $proj '.agents\skills'; New-Item -ItemType Directory -Force $skills | Out-Null
+    Copy-Item $dml $skills -Recurse
+    [IO.File]::WriteAllText((Join-Path $proj 'skills-lock.json'), "{`"skills`":[`"design-md-library`"]}`n")
+    $before = Tree $proj
+    & $sInst -Agent codex -Project $proj | Out-Null
+    if ($kind -like 'shared*') { & $sInst -Agent copilot -Project $proj | Out-Null }
+    Check 'the folder is there with our content' { (Tree (Join-Path $skills 'design-md-library')) -eq (Tree $dml) }
+    if ($kind -eq 'update') {
+      $orig = Join-Path $h 'dml-orig'; Copy-Item $dml $orig -Recurse
+      Set-Content (Join-Path $dml 'CHANGES.md') 'new in this version'
+      Start-Sleep -Milliseconds 1100
+      & $sInst -Agent codex -Project $proj | Out-Null
+      Check 'the update put the newer version in' { Test-Path (Join-Path $skills 'design-md-library\CHANGES.md') }
+    }
+    if ($kind -eq 'shared') { & $sUninst -Agent copilot -Project $proj | Out-Null }
+    if ($kind -eq 'stopped') {
+      $env:MAKKOV_HARNESS_TEST = '1'; $env:MAKKOV_HARNESS_TEST_STOP = 'u-restore'
+      try { & $sUninst -Agent codex -Project $proj 2>$null | Out-Null } catch { }
+      Remove-Item Env:\MAKKOV_HARNESS_TEST, Env:\MAKKOV_HARNESS_TEST_STOP
+      Check 'the uninstall stopped (its manifest is still there)' { Test-Path (Join-Path $proj '.makkov-harness\install-codex.txt') }
+    }
+    & $sUninst -Agent codex -Project $proj | Out-Null
+    if ($kind -eq 'shared-reversed') { & $sUninst -Agent copilot -Project $proj | Out-Null }
+    Check 'the uninstall leaves the folder as it was' { (Tree $proj) -eq $before }
+    if ($kind -eq 'update') { Remove-Item $dml -Recurse -Force; Move-Item $orig $dml }
+    $env:USERPROFILE = $realHome; Remove-Item $h, $proj -Recurse -Force
+  }
+  Remove-Item $src -Recurse -Force
+
   # An install made by the released 0.5.0 installer: this version updates it and uninstalls it cleanly.
   $old = New-HarnessCopy; Copy-Item (Join-Path $repo 'install\test\legacy-0.5.0\install.ps1') (Join-Path $old 'install\install.ps1') -Force
   $oInst = Join-Path $old 'install\install.ps1'
@@ -403,16 +450,6 @@ try {
   Check 'a copy of it is kept aside' { [bool](Get-ChildItem (Join-Path $proj '.makkov-harness\backups') -Recurse -Filter 'makkov-harness-personal.mdc') }
   Check 'no empty .cursor folder left' { -not (Test-Path (Join-Path $proj '.cursor')) }
   $env:USERPROFILE = $realHome; Remove-Item $h, $proj -Recurse -Force
-
-  # Everything listed under a folder, with hashes: equal listings mean nothing changed, manifests included.
-  function Tree([string]$Dir) {
-    $root = (Resolve-Path -LiteralPath $Dir).ProviderPath
-    (@(Get-ChildItem -LiteralPath $root -Recurse -Force | ForEach-Object {
-      $r = $_.FullName.Substring($root.Length)
-      if ($_.Attributes -band [IO.FileAttributes]::ReparsePoint) { "$r -> link" }
-      elseif ($_.PSIsContainer) { "$r\" } else { "$r " + (Get-FileHash -LiteralPath $_.FullName -Algorithm SHA256).Hash }
-    }) | Sort-Object) -join "`n"
-  }
 
   # A first install that cannot finish stops before it changes anything.
   $h = New-Temp; $proj = New-Temp; $env:USERPROFILE = $h

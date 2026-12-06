@@ -47,7 +47,7 @@ moments. `MAKKOV_SEQ_RUNS` and `MAKKOV_SEQ_SEED` set the count and the seed insi
 
 Runs are stopped half way through a test hook that is inert in normal use: only with both
 `MAKKOV_HARNESS_TEST=1` and `MAKKOV_HARNESS_TEST_STOP=<point>` set does a run stop at that point (install:
-`skill`, `skills`, `rules`; uninstall: `u-skills`, `u-rules`).
+`skill`, `skills`, `rules`; uninstall: `u-restore`, `u-skills`, `u-rules`).
 
 The Node installer (`cli/makkov-harness.mjs`, `install/node/`) is the third implementation of the same behaviour
 and reads and writes the same manifests; a change to the installers lands in all three. It uses the Node standard

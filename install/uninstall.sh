@@ -60,7 +60,8 @@ if [ ! -f "$manifest" ]; then
   exit 1
 fi
 stop() { echo "$*" >&2; echo "Nothing was changed." >&2; exit 1; }
-# Test hook, inert in normal use (see install.sh): u-skills = after the skills, u-rules = after the file.
+# Test hook, inert in normal use (see install.sh): u-restore = after your skills are put back, u-skills = after the
+# skills, u-rules = after the file.
 checkpoint() { if [ "${MAKKOV_HARNESS_TEST:-}" = 1 ] && [ "${MAKKOV_HARNESS_TEST_STOP:-}" = "$1" ]; then echo "(test) stopped after $1" >&2; exit 1; fi; }
 
 # One run at a time in this folder (a dry run changes nothing, so it takes no lock).
@@ -156,6 +157,9 @@ if [ -n "$skills_dir" ]; then
       mh_cat "$m" | grep -qxF "$line" || { say "hand the backup record on to $(basename "$m")"; [ "$dry" = 1 ] || printf '%s\n' "$line" >> "$m"; }
     done < <(mh_cat "$manifest" | sed -n 's/^backup=//p')
   done < <(others)
+  # The harness's copies are gone: their records go before anything is put back, so a run after an interruption
+  # never takes a restored folder of yours (one exactly like ours, say) for the harness's copy.
+  if [ "$dry" = 0 ]; then mh_cat "$manifest" | grep -v '^skill=' > "$manifest.new" || true; mv "$manifest.new" "$manifest"; fi
   while IFS= read -r b; do
     b="$(mh_rebase "$b" "$ob" "$base")"
     [ -n "$b" ] && [ -d "$b" ] || continue
@@ -166,6 +170,7 @@ if [ -n "$skills_dir" ]; then
       else say "restore your $name to $skills_dir/$name"; do_ mv "${d%/}" "$skills_dir/$name"; fi
     done
   done < <(mh_cat "$manifest" | sed -n 's/^backup=//p')
+  checkpoint u-restore
   # Copies an interrupted install left half made under a temporary name are the harness's own.
   if [ -d "$skills_dir" ]; then
     for t in "$skills_dir"/.mh-tmp-*; do [ -e "$t" ] && { say "remove $t (left by an interrupted install)"; do_ rm -rf "${t:?}"; }; done
