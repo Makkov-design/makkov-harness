@@ -4,6 +4,13 @@ Every notable change to makkov-harness, newest first. The format follows [Keep a
 
 ## [Unreleased]
 
+### Added
+
+- `third-party-install-guard` finds skills when the user asks for one ("find a skill for X"). It searches skills.sh with a plain HTTP request (the endpoint the `skills` CLI calls) and runs no CLI. It shows at most three candidates with publisher, installs and partner audits, and installs only the one the user picks, after the full review, pinned to the reviewed commit. It never searches on its own when no route fits, and never uses `npx skills add … -y`. `ROUTING.md` points that request at the skill.
+- The review reads skills.sh partner audits (Gen Agent Trust Hub, Socket, Snyk, Runlayer, ZeroLeaks) for a skill listed there, as a one-way signal. A `warn` or `fail` pushes the verdict toward yellow or red. A `pass` never moves it toward green, because it may be months old and need not cover the commit being installed.
+- The install gate's test corpus has the `skills` CLI commands agents are told to run (`npx skills add … -g -y`, `skills@latest`, `skills find`, `skills update`, `bunx`, `pnpm dlx`, with an environment prefix). All of them already asked; the tests now keep it that way.
+- README.md and INSTALL.md describe the skills-only route, `npx skills add Makkov-design/makkov-harness`. The `skills` CLI 1.10.0 finds exactly the 17 skills and none of the companion plugins. They also say what that route leaves out and that the CLI sends usage data. Use one route per folder: the harness installer takes over a skill folder the CLI put there with the same content, and its uninstall then deletes it.
+
 ## [0.6.2] - 2026-11-27
 
 Claude plugin users get 0.6.x at last: claude.ai's Sync had skipped the plugin since 0.6.0.
