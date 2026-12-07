@@ -321,6 +321,8 @@ test("npx of a package the project declares passes before it is installed; anyth
     writeFileSync(join(proj, "package.json"), pkg);
     writeFileSync(join(proj, "package-lock.json"), "{}");
     writeFileSync(join(dir, "nolock", "package.json"), pkg);
+    // A path as a bash command writes it: forward slashes (Git Bash reads C:\a\b in a command as C:ab).
+    const slash = (p) => p.replace(/\\/g, "/");
     const run = (command, cwd) => {
       const r = spawnSync("bash", [HOOK], { input: JSON.stringify({ tool_name: "Bash", cwd, tool_input: { command } }), encoding: "utf8", env: { ...process.env, ...CLEAN }, timeout: 10000 });
       assert.equal(r.status, 0, r.stderr);
@@ -331,7 +333,7 @@ test("npx of a package the project declares passes before it is installed; anyth
     for (const [c, cwd] of [
       ["npx vite build", proj], ["npx vite build", join(proj, "src", "deep")], ["npm ci && npx vite build", proj],
       ["npx @storybook/cli init", proj], ["npx react", proj], ["npx fsevents", proj], ["bunx vite", proj],
-      ["pnpx vite", proj], ["bun x vite", proj], [`cd ${proj} && npx vite build`, dir], ["cd app && npx vite build", dir],
+      ["pnpx vite", proj], ["bun x vite", proj], [`cd ${slash(proj)} && npx vite build`, dir], ["cd app && npx vite build", dir],
       ["cd app ; npx vite build", dir],
     ]) assert.equal(run(c, cwd), "allow", `${c} in ${cwd}`);
     // Still asks: a version, a name the project does not declare (a script name, a value, the binary of another
@@ -340,7 +342,8 @@ test("npx of a package the project declares passes before it is installed; anyth
       ["npx vite@7 build", proj], ["npx vite@latest", proj], ["npx evil-pkg", proj], ["npx tsc", proj],
       ["npx build", proj], ["npx evil-in-script", proj], ["npx evil-in-value", proj], ["npx dependencies", proj],
       ["npx devDependencies", proj], ["uvx vite", proj], ["npx vite", join(dir, "nolock")], ["npx vite", dir],
-      ["npx vite", undefined], [`cd ${proj} && cd /tmp && npx vite`, dir], [`cd ${proj} && pushd /tmp && npx vite`, dir],
+      ["npx vite", undefined], [`cd ${slash(proj)} && cd /tmp && npx vite`, dir], [`cd ${slash(proj)} && pushd /tmp && npx vite`, dir],
+      ["cd ~ && npx vite", proj], ["cd ~/app && npx vite", dir],
       ["npx --cache vite evil-tool", proj], ["npx -p vite evil-tool", proj], ["npx vite && npx evil-pkg", proj],
       ['npx "x$(npx evil-pkg)"', proj], ["npx ../vite", proj], ["npx ./vite", proj], ["npx @storybook/cli@9 init", proj],
       ["npx vite/sub", proj], ["npm install evil-pkg && npx vite", proj], ["git clone https://x/y && cd y && npx vite", proj],

@@ -227,12 +227,12 @@ done
 # `cd <plain path> &&` (or `;`) when the command has no other cd, pushd or popd. Any other change of folder (a cd
 # into a fresh clone, for one) leaves no project. Used only to find the project's package.json below.
 proj="$cwd"
-re_cd='^[[:space:]]*cd[[:space:]]+([A-Za-z0-9/._+-]+)[[:space:]]*(&&|;)'
+re_cd='^[[:space:]]*cd[[:space:]]+([A-Za-z0-9/._+:-][A-Za-z0-9/._+:~-]*)[[:space:]]*(&&|;)'   # C:/Users/RUNNER~1/x too; no leading ~
 re_any_cd="${b}(cd|pushd|popd|chdir|set-location|sl)([[:space:]]|$)"
 if [[ $cmd =~ $re_cd ]]; then
   d="${BASH_REMATCH[1]}"; after_cd="${cmd#*"${BASH_REMATCH[0]}"}"
   if [[ " $after_cd " =~ $re_any_cd ]]; then proj=""
-  else case "$d" in /*) proj="$d" ;; *) if [ -n "$cwd" ]; then proj="$cwd/$d"; else proj=""; fi ;; esac
+  else case "$d" in /*|[A-Za-z]:/*) proj="$d" ;; *) if [ -n "$cwd" ]; then proj="$cwd/$d"; else proj=""; fi ;; esac
   fi
 elif [[ $c =~ $re_any_cd ]]; then
   proj=""
