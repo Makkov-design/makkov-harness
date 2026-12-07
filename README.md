@@ -246,7 +246,7 @@ Every verdict is also on [the security index](https://makkov-design.github.io/ma
 
 - **Credit, don't repackage.** Other people's work is linked or, where the license allows and linking is impractical, copied with its license; the few changes we make to a copy are listed in [`NOTICE`](NOTICE). See [`CREDITS.md`](CREDITS.md).
 - **Checked before recommended.** Every third-party piece has a dated verdict in [`SECURITY.md`](SECURITY.md).
-- **Nothing runs that you can't read.** Two hooks, both plain shell: one prints `ROUTING.md` at the start of a session, and in Claude Code the install gate turns a third-party install command into a question to you. Installers copy files from the clone or the npm package and download nothing themselves.
+- **Nothing runs that you can't read.** Two hooks, both plain shell: one prints `ROUTING.md` at the start of a session, and in Claude Code the install gate turns a third-party install command into a question to you (or, in agent mode, `MAKKOV_HARNESS_INSTALL_GATE=agent`, into a review the agent does first, asking you only about a risk). Installers copy files from the clone or the npm package and download nothing themselves.
 - **No keys in files.** Ever.
 
 ## Like it? Star it and pass it on

@@ -1,11 +1,15 @@
 #!/usr/bin/env bash
 # PreToolUse hook (Claude Code): before a shell command that installs or runs third-party code, Claude Code
 # asks you first, and the agent is reminded to review it with the third-party-install-guard skill.
-# It never blocks a command and never runs one: it only turns an automatic run into a question.
+# It never runs a command: it only turns an automatic run into a question. In agent mode
+# (MAKKOV_HARNESS_INSTALL_GATE=agent) it turns the command back to the agent instead, and the agent's verdict decides:
+# Green or minor Yellow runs on, Red or a real risk asks you (see ask() below).
 # What it matches and what it does not is listed in SECURITY.md (hooks/install-gate); hooks/install-corpus.json holds
 # the test cases. Install words anywhere in the command ask, quoted text and commit messages included.
 # When a command can be read two ways (bash and PowerShell escape differently), it asks if either reading is an install.
-# It asks about everything the 0.5.0 gate asks about, and more: no rule here lets through a command 0.5.0 asked about.
+# It asks about everything the 0.5.0 gate asks about, and more, with one exception: `npx <package>` of a package the
+# project's package.json declares, next to a lockfile (see declared() below). No other rule lets through a command
+# 0.5.0 asked about.
 # On in every scope, MAKKOV_HARNESS_SCOPE=design included. Off with MAKKOV_HARNESS_INSTALL_GATE=off (for example in a
 # headless `claude -p` run, where nobody can answer). Pure bash 3.2: reads the hook input from stdin, starts no other
 # program, makes no network calls, writes nothing. Every pattern is anchored at the start of a word and no word is
@@ -15,14 +19,34 @@ lc0="${LC_ALL-}"; lc0set="${LC_ALL+x}"   # the caller's locale, for the 0.5.0 ma
 export LC_ALL=C   # bytes, not characters: regexes and ${x:i:n} stay linear on any input
 # bash 5.2 reads a bare & in a ${x//a/b} replacement as "the match"; bash 3.2 has no such rule. Off, so both read it as text.
 shopt -u patsub_replacement 2>/dev/null || true
-[ "${MAKKOV_HARNESS_INSTALL_GATE:-on}" = off ] && exit 0
+gate_mode="${MAKKOV_HARNESS_INSTALL_GATE:-on}"
+[ "$gate_mode" = off ] && exit 0
 
 IFS= read -r -d '' input || true
 reason="makkov-harness install gate: this command installs or runs third-party code. Review it with the third-party-install-guard skill first (fetch without running, scan, read the hooks and scripts, give a Green, Yellow or Red verdict), then approve only what passed. Turn this check off with MAKKOV_HARNESS_INSTALL_GATE=off."
+# Agent mode (MAKKOV_HARNESS_INSTALL_GATE=agent): the user is not asked. The command is turned back to the agent with
+# the review steps; after its review the agent runs the same command again with a verdict in front of it:
+# MAKKOV_INSTALL_REVIEW=green or =yellow (minor notes only) goes on as any other command, =risk or =red asks the user.
+agent_reason="makkov-harness install gate (agent mode): this command installs or runs third-party code and was not run. Do not ask the user yet. Review it now with the third-party-install-guard skill: pin down exactly what is installed, fetch it without running it, scan it, read its hooks and install scripts, and give a Green, Yellow or Red verdict. Green, or Yellow with minor notes only: run the same command again with MAKKOV_INSTALL_REVIEW=green (or MAKKOV_INSTALL_REVIEW=yellow) and a space in front of it, and tell the user the verdict in one line. Red, or Yellow with a real risk: do not run it; explain to the user in plain words what it is, what the risk is and what you recommend, and wait for their decision. If they choose to go ahead, run it with MAKKOV_INSTALL_REVIEW=risk in front, so that they confirm it in the permission prompt. Never put a verdict in front of a command you did not review."
+risk_reason="makkov-harness install gate: the agent reviewed this command and found a risk (Red, or Yellow with a real risk). It should have explained the risk in the chat. Approve only if you read that and accept it."
 ask() {
-  printf '{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"ask","permissionDecisionReason":"%s"}}\n' "${1:-$reason}"
+  local why="${1:-$reason}" decision=ask
+  if [ "$gate_mode" = agent ]; then why="$agent_reason"; decision=deny; fi
+  printf '{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"%s","permissionDecisionReason":"%s"}}\n' "$decision" "$why"
   exit 0
 }
+if [ "$gate_mode" = agent ]; then
+  # A verdict as the command's first word, as the agent writes it after a review. Matched on the raw hook input,
+  # before any size limit, so a long command the agent reviewed is not turned back again. A plain pattern with a
+  # literal start and bounded repeats, so it stays fast on any input.
+  re_verdict='"command"[[:space:]]{0,8}:[[:space:]]{0,8}"[[:space:]]{0,8}MAKKOV_INSTALL_REVIEW=([A-Za-z]{1,10})[[:space:]]'
+  if [[ $input == *MAKKOV_INSTALL_REVIEW=* && $input =~ $re_verdict ]]; then
+    case "${BASH_REMATCH[1]}" in
+      green|yellow) exit 0 ;;
+      *) printf '{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"ask","permissionDecisionReason":"%s"}}\n' "$risk_reason"; exit 0 ;;
+    esac
+  fi
+fi
 too_long="makkov-harness install gate: this command is too long to check quickly (over 20,000 characters, 300 or more escapes as sent, or over 4,000 characters once long words are cut), so it is asked about. If it installs or runs third-party code, review it with the third-party-install-guard skill first. Turn this check off with MAKKOV_HARNESS_INSTALL_GATE=off."
 too_long_locale="makkov-harness install gate: this command has text outside ASCII and is long or has many escapes, too slow to check in your locale, so it is asked about. If it installs or runs third-party code, review it with the third-party-install-guard skill first. Turn this check off with MAKKOV_HARNESS_INSTALL_GATE=off."
 # Checked before decoding: bash 3.2 (macOS) rewrites a string slowly when it has many escapes to decode.
@@ -199,7 +223,56 @@ for p in "${patterns[@]}"; do
   fi
 done
 
-# npx, bunx, uvx, pnpx, bun x: ask unless the tool is already installed in this project, without a version.
+# The project's folder for npx: the session's cwd when the command changes no folder, or the folder of one leading
+# `cd <plain path> &&` (or `;`) when the command has no other cd, pushd or popd. Any other change of folder (a cd
+# into a fresh clone, for one) leaves no project. Used only to find the project's package.json below.
+proj="$cwd"
+re_cd='^[[:space:]]*cd[[:space:]]+([A-Za-z0-9/._+-]+)[[:space:]]*(&&|;)'
+re_any_cd="${b}(cd|pushd|popd|chdir|set-location|sl)([[:space:]]|$)"
+if [[ $cmd =~ $re_cd ]]; then
+  d="${BASH_REMATCH[1]}"; after_cd="${cmd#*"${BASH_REMATCH[0]}"}"
+  if [[ " $after_cd " =~ $re_any_cd ]]; then proj=""
+  else case "$d" in /*) proj="$d" ;; *) if [ -n "$cwd" ]; then proj="$cwd/$d"; else proj=""; fi ;; esac
+  fi
+elif [[ $c =~ $re_any_cd ]]; then
+  proj=""
+fi
+# declared NAME: true when NAME is a plain npm package name (no version) that the package.json of the project folder,
+# or of a folder above it (as npm finds the project), lists in dependencies, devDependencies or optionalDependencies
+# next to a lockfile. npx then runs the package the project already installs with `npm ci`, under the same name, even
+# before that install. The file is read with a bash builtin, at most 64 KB, under LC_ALL=C; anything else is false.
+declared() {
+  local LC_ALL=C
+  local tool="$1" dir="$proj" n=0 pj blk rest_pj re_dep
+  case "$tool" in ''|*[!A-Za-z0-9@/._~-]*|.*|*/*/*) return 1 ;; esac
+  case "$tool" in @*/*) [[ ${tool#@} == *@* ]] && return 1 ;; */*|@*) return 1 ;; *@*) return 1 ;; esac
+  [ -n "$dir" ] || return 1
+  while [ $n -lt 8 ] && [ -n "$dir" ]; do
+    if [ -f "$dir/package.json" ]; then
+      [ -f "$dir/package-lock.json" ] || [ -f "$dir/npm-shrinkwrap.json" ] || [ -f "$dir/pnpm-lock.yaml" ] || \
+        [ -f "$dir/yarn.lock" ] || [ -f "$dir/bun.lock" ] || [ -f "$dir/bun.lockb" ] || return 1
+      pj=""
+      IFS= read -r -d '' -n 65536 pj < "$dir/package.json" || true
+      [ ${#pj} -ge 65536 ] && return 1
+      pj="${pj//[[:space:]]/}"
+      re_dep='"(dev|optional)?[Dd]ependencies":\{([^{}]*)\}'
+      rest_pj="$pj"
+      while [[ $rest_pj =~ $re_dep ]]; do
+        blk="{${BASH_REMATCH[2]}"
+        [[ $blk == *[{,]"\"$tool\":"* ]] && return 0
+        rest_pj="${rest_pj#*"${BASH_REMATCH[0]}"}"
+      done
+      return 1
+    fi
+    [ "$dir" = / ] && return 1
+    dir="${dir%/*}"; [ -z "$dir" ] && dir=/
+    n=$((n + 1))
+  done
+  return 1
+}
+
+# npx, bunx, uvx, pnpx, bun x: ask unless the tool is already installed in this project, without a version, or is a
+# package the project declares (above).
 if [ -z "$hit" ]; then
   rest="$c"
   re_npx="${b}${path}(npx|bunx|uvx|pnpx|bun[[:space:]]+x)(\.cmd)?${flags}[[:space:]]+(([\"'][^[:space:]]?|[^-[:space:];&|\"')])${w}*)"
@@ -214,6 +287,7 @@ if [ -z "$hit" ]; then
         [ -e "$f" ] && local_bin=1
       done
     fi
+    [ -z "$local_bin" ] && [[ ${BASH_REMATCH[3]} != uvx* ]] && declared "$tool" && local_bin=1
     [ -z "$local_bin" ] && { hit=1; break; }
   done
 fi
@@ -221,8 +295,10 @@ fi
 # ---- 0.5.0 matcher, verbatim: do not edit ----
 # The decode, the twelve patterns and the npx loop of the gate as released in 0.5.0, copied line for line from
 # hooks/fixtures/install-gate-0.5.0 (only its cwd decode and its hit="" are left out; cwd is decoded above the same way).
-# It runs when nothing above asked, on the command as sent (and its readings). This is what makes "asks about everything the 0.5.0
-# gate asks about" true by construction; hooks/install-gate.test.mjs checks that these lines match the fixture.
+# One line is added, marked "added in 0.6.4": its npx loop also lets through a package the project declares (declared,
+# above), the one deliberate exception. It runs when nothing above asked, on the command as sent (and its readings).
+# This is what makes "asks about everything the 0.5.0 gate asks about, except npx of a declared package" true by
+# construction; hooks/install-gate.test.mjs checks that these lines match the fixture plus that one line.
 # Run on the command as sent and, as above, on its PowerShell and bash readings when it has an escaped separator
 # (still in its JSON form, so a shell backslash is \\ here); the readings only up to 8,000 characters, for speed.
 # 0.5.0 ran in the caller's locale. For a command of ASCII bytes only the locale cannot change its result (a test checks
@@ -286,6 +362,7 @@ if [ -z "$hit" ]; then
         [ -e "$f" ] && local_bin=1
       done
     fi
+    [ -z "$local_bin" ] && [ "${BASH_REMATCH[2]}" != uvx ] && declared "$tool" && local_bin=1   # added in 0.6.4
     [ -z "$local_bin" ] && { hit=1; break; }
   done
 fi
