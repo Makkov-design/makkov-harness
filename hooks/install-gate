@@ -243,7 +243,7 @@ fi
 # before that install. The file is read with a bash builtin, at most 64 KB, under LC_ALL=C; anything else is false.
 declared() {
   local LC_ALL=C
-  local tool="$1" dir="$proj" n=0 pj blk rest_pj re_dep
+  local tool="$1" dir="$proj" n=0 pj blk rest_pj re_dep up
   case "$tool" in ''|*[!A-Za-z0-9@/._~-]*|.*|*/*/*) return 1 ;; esac
   case "$tool" in @*/*) [[ ${tool#@} == *@* ]] && return 1 ;; */*|@*) return 1 ;; *@*) return 1 ;; esac
   [ -n "$dir" ] || return 1
@@ -265,7 +265,9 @@ declared() {
       return 1
     fi
     [ "$dir" = / ] && return 1
-    dir="${dir%/*}"; [ -z "$dir" ] && dir=/
+    up="${dir%[/\\]*}"   # a Windows cwd (C:\a\b) has backslashes
+    [ "$up" = "$dir" ] && return 1
+    dir="$up"; [ -z "$dir" ] && dir=/
     n=$((n + 1))
   done
   return 1
