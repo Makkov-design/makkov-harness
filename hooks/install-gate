@@ -27,7 +27,7 @@ reason="makkov-harness install gate: this command installs or runs third-party c
 # Agent mode (MAKKOV_HARNESS_INSTALL_GATE=agent): the user is not asked. The command is turned back to the agent with
 # the review steps; after its review the agent runs the same command again with a verdict in front of it:
 # MAKKOV_INSTALL_REVIEW=green or =yellow (minor notes only) goes on as any other command, =risk or =red asks the user.
-agent_reason="makkov-harness install gate (agent mode): this command installs or runs third-party code and was not run. Do not ask the user yet. Review it now with the third-party-install-guard skill: pin down exactly what is installed, fetch it without running it, scan it, read its hooks and install scripts, and give a Green, Yellow or Red verdict. Green, or Yellow with minor notes only: run the same command again with MAKKOV_INSTALL_REVIEW=green (or MAKKOV_INSTALL_REVIEW=yellow) and a space in front of it, and tell the user the verdict in one line. Red, or Yellow with a real risk: do not run it; explain to the user in plain words what it is, what the risk is and what you recommend, and wait for their decision. If they choose to go ahead, run it with MAKKOV_INSTALL_REVIEW=risk in front, so that they confirm it in the permission prompt. Never put a verdict in front of a command you did not review."
+agent_reason="makkov-harness install gate (agent mode): this command installs or runs third-party code and was not run. Do not ask the user yet. Review it now with the third-party-install-guard skill: pin down exactly what is installed, fetch it without running it, scan it, read its hooks and install scripts, and give a Green, Yellow or Red verdict. Green, or Yellow with minor notes only: run the same command again with MAKKOV_INSTALL_REVIEW=green (or MAKKOV_INSTALL_REVIEW=yellow) and a space in front of it (in PowerShell: <# MAKKOV_INSTALL_REVIEW=green #> and a space), and tell the user the verdict in one line; Claude Code's own permission rules still apply to it. Red, or Yellow with a real risk: do not run it; explain to the user in plain words what it is, what the risk is and what you recommend, and wait for their decision. If they choose to go ahead, run it with MAKKOV_INSTALL_REVIEW=risk in front, so that they confirm it in the permission prompt. Never put a verdict in front of a command you did not review."
 risk_reason="makkov-harness install gate: the agent reviewed this command and found a risk (Red, or Yellow with a real risk). It should have explained the risk in the chat. Approve only if you read that and accept it."
 ask() {
   local why="${1:-$reason}" decision=ask
@@ -39,9 +39,11 @@ if [ "$gate_mode" = agent ]; then
   # A verdict as the command's first word, as the agent writes it after a review. Matched on the raw hook input,
   # before any size limit, so a long command the agent reviewed is not turned back again. A plain pattern with a
   # literal start and bounded repeats, so it stays fast on any input.
-  re_verdict='"command"[[:space:]]{0,8}:[[:space:]]{0,8}"[[:space:]]{0,8}MAKKOV_INSTALL_REVIEW=([A-Za-z]{1,10})[[:space:]]'
+  # Bash: `MAKKOV_INSTALL_REVIEW=green cmd` (an environment prefix). PowerShell: `<# MAKKOV_INSTALL_REVIEW=green #> cmd`
+  # (a block comment), since PowerShell has no environment prefix.
+  re_verdict='"command"[[:space:]]{0,8}:[[:space:]]{0,8}"[[:space:]]{0,8}(<#[[:space:]]{0,8})?MAKKOV_INSTALL_REVIEW=([A-Za-z]{1,10})([[:space:]]|#>)'
   if [[ $input == *MAKKOV_INSTALL_REVIEW=* && $input =~ $re_verdict ]]; then
-    case "${BASH_REMATCH[1]}" in
+    case "${BASH_REMATCH[2]}" in
       green|yellow) exit 0 ;;
       *) printf '{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"ask","permissionDecisionReason":"%s"}}\n' "$risk_reason"; exit 0 ;;
     esac
@@ -237,39 +239,60 @@ if [[ $cmd =~ $re_cd ]]; then
 elif [[ $c =~ $re_any_cd ]]; then
   proj=""
 fi
+# Anything in the command that can change what a package name resolves to, or where npx fetches it from, turns the
+# exception off: an environment assignment (npm_config_package=evil npx vite), env, export, source or `.` of a file,
+# and the words registry, npmrc, userconfig, globalconfig, npm_config, bun_config, bunfig and yarnrc (any case).
+# Options between npx and the name (npx --registry=… vite) are refused in the loops below.
+re_decl_off="${b}(env|export|source|set|setx|\.)([[:space:]]|$)|${b}[A-Za-z_][A-Za-z0-9_]*=|registry|npmrc|userconfig|globalconfig|npm_config|bun_config|bunfig|yarnrc"
+decl_off=""
+[[ $c =~ $re_decl_off || $raw0 =~ $re_decl_off ]] && decl_off=1
 # declared NAME: true when NAME is a plain npm package name (no version) that the package.json of the project folder,
 # or of a folder above it (as npm finds the project), lists in dependencies, devDependencies or optionalDependencies
 # next to a lockfile. npx then runs the package the project already installs with `npm ci`, under the same name, even
-# before that install. The file is read with a bash builtin, at most 64 KB, under LC_ALL=C; anything else is false.
+# before that install. The file is found and read once per run (a bash builtin, under 64 KB, under LC_ALL=C), only
+# its three dependency objects are kept, every lookup is one bounded regex on them, and after 8 lookups it says no:
+# so the time stays small whatever the file or the command. Names match case-sensitively. Anything else is false.
+decl_state=""      # "" not read yet, "none" no usable project, "ok" read
+decl_deps=""
+decl_count=0
 declared() {
   local LC_ALL=C
-  local tool="$1" dir="$proj" n=0 pj blk rest_pj re_dep up
+  local tool="$1" dir="$proj" n=0 pj up t re_key nc=""
+  [ -n "$decl_off" ] && return 1
+  decl_count=$((decl_count + 1)); [ $decl_count -gt 8 ] && return 1
   case "$tool" in ''|*[!A-Za-z0-9@/._~-]*|.*|*/*/*) return 1 ;; esac
   case "$tool" in @*/*) [[ ${tool#@} == *@* ]] && return 1 ;; */*|@*) return 1 ;; *@*) return 1 ;; esac
-  [ -n "$dir" ] || return 1
-  while [ $n -lt 8 ] && [ -n "$dir" ]; do
-    if [ -f "$dir/package.json" ]; then
-      [ -f "$dir/package-lock.json" ] || [ -f "$dir/npm-shrinkwrap.json" ] || [ -f "$dir/pnpm-lock.yaml" ] || \
-        [ -f "$dir/yarn.lock" ] || [ -f "$dir/bun.lock" ] || [ -f "$dir/bun.lockb" ] || return 1
-      pj=""
-      IFS= read -r -d '' -n 65536 pj < "$dir/package.json" || true
-      [ ${#pj} -ge 65536 ] && return 1
-      pj="${pj//[[:space:]]/}"
-      re_dep='"(dev|optional)?[Dd]ependencies":\{([^{}]*)\}'
-      rest_pj="$pj"
-      while [[ $rest_pj =~ $re_dep ]]; do
-        blk="{${BASH_REMATCH[2]}"
-        [[ $blk == *[{,]"\"$tool\":"* ]] && return 0
-        rest_pj="${rest_pj#*"${BASH_REMATCH[0]}"}"
-      done
-      return 1
-    fi
-    [ "$dir" = / ] && return 1
-    up="${dir%[/\\]*}"   # a Windows cwd (C:\a\b) has backslashes
-    [ "$up" = "$dir" ] && return 1
-    dir="$up"; [ -z "$dir" ] && dir=/
-    n=$((n + 1))
-  done
+  if [ -z "$decl_state" ]; then
+    decl_state=none
+    while [ $n -lt 8 ] && [ -n "$dir" ]; do
+      if [ -f "$dir/package.json" ]; then
+        if [ -f "$dir/package-lock.json" ] || [ -f "$dir/npm-shrinkwrap.json" ] || [ -f "$dir/pnpm-lock.yaml" ] || \
+           [ -f "$dir/yarn.lock" ] || [ -f "$dir/bun.lock" ] || [ -f "$dir/bun.lockb" ]; then
+          pj=""
+          IFS= read -r -d '' -n 65536 pj < "$dir/package.json" || true
+          if [ ${#pj} -lt 65536 ]; then
+            for k in dependencies devDependencies optionalDependencies; do
+              [[ $pj =~ \"$k\"[[:space:]]*:[[:space:]]*\{([^{}]*)\} ]] && decl_deps="$decl_deps,${BASH_REMATCH[1]}"
+            done
+            decl_state=ok
+          fi
+        fi
+        break
+      fi
+      [ "$dir" = / ] && break
+      up="${dir%[/\\]*}"   # a Windows cwd (C:\a\b) has backslashes
+      [ "$up" = "$dir" ] && break
+      dir="$up"; [ -z "$dir" ] && dir=/
+      n=$((n + 1))
+    done
+  fi
+  [ "$decl_state" = ok ] || return 1
+  t="${tool//./[.]}"
+  re_key="[{,][[:space:]]*\"$t\"[[:space:]]*:"
+  shopt -q nocasematch && nc=1
+  shopt -u nocasematch
+  if [[ "{$decl_deps" =~ $re_key ]]; then [ -n "$nc" ] && shopt -s nocasematch; return 0; fi
+  [ -n "$nc" ] && shopt -s nocasematch
   return 1
 }
 
@@ -289,7 +312,8 @@ if [ -z "$hit" ]; then
         [ -e "$f" ] && local_bin=1
       done
     fi
-    [ -z "$local_bin" ] && [[ ${BASH_REMATCH[3]} != uvx* ]] && declared "$tool" && local_bin=1
+    # Not uvx, and no option between the runner and the name (npx --registry=… vite).
+    [ -z "$local_bin" ] && [[ ${BASH_REMATCH[3]} != uvx* && ${BASH_REMATCH[0]} != *[[:space:]]-* ]] && declared "$tool" && local_bin=1
     [ -z "$local_bin" ] && { hit=1; break; }
   done
 fi
@@ -364,7 +388,7 @@ if [ -z "$hit" ]; then
         [ -e "$f" ] && local_bin=1
       done
     fi
-    [ -z "$local_bin" ] && [ "${BASH_REMATCH[2]}" != uvx ] && declared "$tool" && local_bin=1   # added in 0.6.4
+    [ -z "$local_bin" ] && [ "${BASH_REMATCH[2]}" != uvx ] && [ -z "${BASH_REMATCH[4]}" ] && declared "$tool" && local_bin=1   # added in 0.6.4
     [ -z "$local_bin" ] && { hit=1; break; }
   done
 fi
