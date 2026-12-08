@@ -245,7 +245,9 @@ fi
 # Options between npx and the name (npx --registry=… vite) are refused in the loops below.
 re_decl_off="${b}(env|export|source|set|setx|\.)([[:space:]]|$)|${b}[A-Za-z_][A-Za-z0-9_]*=|registry|npmrc|userconfig|globalconfig|npm_config|bun_config|bunfig|yarnrc"
 decl_off=""
-[[ $c =~ $re_decl_off || $raw0 =~ $re_decl_off ]] && decl_off=1
+# Matched as written, as sent, and with every quote and backslash taken out (reg""istry and reg\istry are registry).
+c4="${c2//\\/}"
+[[ $c =~ $re_decl_off || $raw0 =~ $re_decl_off || $c4 =~ $re_decl_off || $c3 =~ $re_decl_off ]] && decl_off=1
 # declared NAME: true when NAME is a plain npm package name (no version) that the package.json of the project folder,
 # or of a folder above it (as npm finds the project), lists in dependencies, devDependencies or optionalDependencies
 # next to a lockfile. npx then runs the package the project already installs with `npm ci`, under the same name, even
