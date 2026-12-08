@@ -4,6 +4,18 @@ Every notable change to makkov-harness, newest first. The format follows [Keep a
 
 ## [Unreleased]
 
+## [0.6.4] - 2026-12-07
+
+The install gate stops work less often: the project's own packages pass, and an opt-in agent mode lets the agent review installs itself and ask you only about a risk.
+
+### Added
+
+- Agent mode for the install gate, `MAKKOV_HARNESS_INSTALL_GATE=agent`. The gate no longer asks you: it hands a third-party install back to the agent with the `third-party-install-guard` steps. After its review the agent runs the command again with its verdict in front: `MAKKOV_INSTALL_REVIEW=green` or `=yellow` (minor notes only) goes on without stopping, `=risk` asks you, after the agent explained the risk in the chat. In PowerShell the verdict is a block comment, `<# MAKKOV_INSTALL_REVIEW=green #>`. It trusts the agent's review, which the gate cannot check; the default (asks you) is unchanged. `SECURITY.md`, `INSTALL.md` and the skill describe it.
+
+### Changed
+
+- `npx`, `pnpx`, `bunx` and `bun x` of a package the project declares (a key of `dependencies`, `devDependencies` or `optionalDependencies` in its `package.json`, next to a lockfile), by its plain name and without a version, pass even before `npm ci` has installed it. `npm ci && npx vite build` in a fresh checkout asked before; it trusts the project's files exactly as `npm ci` does. The project is the session's folder or the folder of one leading `cd <path> &&`; a command that changes folder anywhere else (a `cd` into a fresh clone) still asks, and so does one with an option before the name, an environment assignment, `env`/`export`/`source`, or a registry or npm/bun config word in it, since those can swap the package behind the name. The package.json is read once per run and at most 8 names are looked up, so the hook stays fast. This is the one deliberate exception to "asks about everything 0.5.0 asked about": one marked line in the copied 0.5.0 matcher, checked by the tests.
+
 ## [0.6.3] - 2026-12-06
 
 Ask your agent to find a skill, and it shows you a short, checked list from skills.sh instead of installing on its own. The 17 skills alone can also come from the `skills` CLI.
@@ -346,7 +358,8 @@ The first public release.
 - A weekly upstream watch that flags new versions of the pinned companions in one issue.
 - The website on GitHub Pages, the brand mark and wordmark, an MIT license, issue and pull request templates and a code of conduct.
 
-[Unreleased]: https://github.com/Makkov-design/makkov-harness/compare/v0.6.3...HEAD
+[Unreleased]: https://github.com/Makkov-design/makkov-harness/compare/v0.6.4...HEAD
+[0.6.4]: https://github.com/Makkov-design/makkov-harness/compare/v0.6.3...v0.6.4
 [0.6.3]: https://github.com/Makkov-design/makkov-harness/compare/v0.6.2...v0.6.3
 [0.6.2]: https://github.com/Makkov-design/makkov-harness/compare/v0.6.1...v0.6.2
 [0.6.1]: https://github.com/Makkov-design/makkov-harness/compare/v0.6.0...v0.6.1
