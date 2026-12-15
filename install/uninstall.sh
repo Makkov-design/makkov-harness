@@ -61,7 +61,7 @@ if [ ! -f "$manifest" ]; then
 fi
 stop() { echo "$*" >&2; echo "Nothing was changed." >&2; exit 1; }
 # Test hook, inert in normal use (see install.sh): u-restore = after your skills are put back, u-skills = after the
-# skills, u-rules = after the file.
+# skills, u-rules = after the file, u-manifest = after deleting the manifest.
 checkpoint() { if [ "${MAKKOV_HARNESS_TEST:-}" = 1 ] && [ "${MAKKOV_HARNESS_TEST_STOP:-}" = "$1" ]; then echo "(test) stopped after $1" >&2; exit 1; fi; }
 
 # One run at a time in this folder (a dry run changes nothing, so it takes no lock).
@@ -226,10 +226,9 @@ if [ -z "$rules_users" ] && [ "$ours_backup" = 1 ] && [ "$have_backup" = 1 ]; th
   elif [ "$dry" = 0 ]; then say "your $rules as it was before the first install is kept in $rules_backup (it differs from the file now)"; fi
 fi
 
-# 4. The manifest, then the folders the install created, once empty (deepest first). A folder still in use is
-# handed on to another install in the same place, so the last uninstall takes it away.
+# 4. Keep the manifest until empty folders are removed (deepest first) or handed on to other installs.
+# Otherwise an interruption loses which folders we created, and a reinstall treats them as yours.
 created_dirs="$(mh_cat "$manifest" | sed -n 's/^created_dir=//p' | awk '{ print length($0) "\t" $0 }' | sort -rn | cut -f2-)"
-do_ rm -f "$manifest"
 left=""
 while IFS= read -r rel; do
   [ -n "$rel" ] || continue
@@ -252,6 +251,8 @@ if [ "$dry" = 0 ] && [ -d "$state" ]; then
   # A copy an interrupted move left (the Node installer's .mh-tmp-move-<name>, across file systems).
   find "$state" -depth -mindepth 2 -type d -name '.mh-tmp-*' -exec rm -rf {} + 2>/dev/null || true
   find "$state" -depth -mindepth 1 -type d -empty -exec rmdir {} \; 2>/dev/null || true
+  rm -f "$manifest"
+  checkpoint u-manifest
   rmdir "$state" 2>/dev/null || true
   # The lock is still in it: the release takes the folder away once the lock is gone, if nothing else is left.
   MH_LOCK_STATE="$state"

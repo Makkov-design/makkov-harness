@@ -279,6 +279,21 @@ for kind in plain update shared shared-reversed stopped; do
 done
 rm -rf "$src"
 
+# Stop at manifest deletion. A reinstall must not mistake leftover folders for the user's.
+for kind in absent existing; do
+  home="$(tmp)"; proj="$(tmp)"; export HOME="$home"
+  echo "cline interrupted uninstall ($kind folders)"
+  if [ "$kind" = existing ]; then mkdir -p "$proj/.cline/skills"; fi
+  before="$(tree "$proj")"
+  bash "$inst" cline "$proj" >/dev/null
+  runs env MAKKOV_HARNESS_TEST=1 MAKKOV_HARNESS_TEST_STOP=u-manifest bash "$uninst" cline "$proj"
+  check "stopped after deleting the manifest" '[ "$code" = 1 ] && [[ "$out" == *"stopped after u-manifest"* ]] && [ ! -f "$proj/.makkov-harness/install-cline.txt" ]'
+  bash "$inst" cline "$proj" >/dev/null
+  bash "$uninst" cline "$proj" >/dev/null
+  check "only the original folders remain" '[ "$(tree "$proj")" = "$before" ]'
+  rm -rf "$home" "$proj"
+done
+
 # An install made by the released 0.5.0 installer: this version updates it and uninstalls it cleanly.
 old="$(harness_copy)"; cp "$repo/install/test/legacy-0.5.0/install.sh" "$old/install/install.sh"
 home="$(tmp)"; proj="$(tmp)"; export HOME="$home"

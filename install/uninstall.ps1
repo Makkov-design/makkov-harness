@@ -53,7 +53,7 @@ if (-not (Test-Path -LiteralPath $manifest)) {
 }
 function Stop-Mh([string]$Why) { [Console]::Error.WriteLine($Why); [Console]::Error.WriteLine('Nothing was changed.'); exit 1 }
 # Test hook, inert in normal use (see install.ps1): u-restore = after your skills are put back, u-skills = after the
-# skills, u-rules = after the file.
+# skills, u-rules = after the file, u-manifest = after deleting the manifest.
 function Test-Checkpoint([string]$Name) { if ($env:MAKKOV_HARNESS_TEST -eq '1' -and $env:MAKKOV_HARNESS_TEST_STOP -eq $Name) { [Console]::Error.WriteLine("(test) stopped after $Name"); exit 1 } }
 # On macOS and Linux no name with a \ in it under the skills folder or .makkov-harness (Find-MhBackslashName).
 $bad = Find-MhBackslashName @($skillsDir, $state)
@@ -234,10 +234,9 @@ if (-not $rulesUsers.Count -and $oursBackup -and $haveBackup) {
   } elseif (-not $DryRun) { Write-Output "  your $rules as it was before the first install is kept in $rulesBackup (it differs from the file now)" }
 }
 
-# 4. The manifest, then the folders the install created, once empty (deepest first). A folder still in use is
-# handed on to another install in the same place, so the last uninstall takes it away.
+# 4. Keep the manifest until empty folders are removed (deepest first) or handed on to other installs.
+# Otherwise an interruption loses which folders we created, and a reinstall treats them as yours.
 $createdDirs = @($lines | Where-Object { $_.StartsWith('created_dir=') } | ForEach-Object { $_.Substring(12) } | Sort-Object { $_.Length } -Descending)
-if (-not $DryRun) { Remove-Item -LiteralPath $manifest -Force }
 $left = @()
 foreach ($rel in $createdDirs) {
   $d = Join-Path $base ($rel -replace '/', [IO.Path]::DirectorySeparatorChar)
@@ -260,6 +259,8 @@ if (-not $DryRun -and (Test-Path -LiteralPath $state)) {
   foreach ($d in @(Get-ChildItem -LiteralPath $state -Recurse -Directory -Force | Sort-Object { $_.FullName.Length } -Descending)) {
     if (@(Get-ChildItem -LiteralPath $d.FullName -Force).Count -eq 0) { Remove-Item -LiteralPath $d.FullName -Force }
   }
+  Remove-Item -LiteralPath $manifest -Force
+  Test-Checkpoint 'u-manifest'
   if (@(Get-ChildItem -LiteralPath $state -Force).Count -eq 0) { Remove-Item -LiteralPath $state -Force }
   # The lock is still in it: the release takes the folder away once the lock is gone, if nothing else is left.
   if ($mhLock) { $mhLock.DropState = $true }
