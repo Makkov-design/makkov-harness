@@ -1,9 +1,10 @@
 {
   "name": "makkov-harness",
-  "description": "A designer's harness for AI agents: curated skills, situation-to-skill routing, a 0-100 Design Score for any page and security-checked companion plugins.",
+  "description": "Makkov Harness matches design requests to skills in Claude. Score a page from 0 to 100, extract design tokens, animate interfaces and create HTML reports.",
   "version": "0.6.4",
   "author": { "name": "Makkov", "url": "https://github.com/Makkov-design" },
-  "homepage": "https://github.com/Makkov-design/makkov-harness",
+  "homepage": "https://makkov-design.github.io/makkov-harness/",
+  "icon": "./docs/img/mark-512.png",
   "repository": "https://github.com/Makkov-design/makkov-harness",
   "license": "MIT",
   "keywords": ["skills", "design", "routing", "design-score", "reports", "motion", "security"]

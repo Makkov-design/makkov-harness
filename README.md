@@ -1,5 +1,5 @@
 <p align="center">
-  <a href="https://makkov-design.github.io/makkov-harness/"><img src=".github/assets/banner.png" alt="MAKKOV HARNESS: the brand mark between the two words, with routing lines converging from both sides." width="100%"></a>
+  <a href="https://makkov-design.github.io/makkov-harness/"><img src="https://raw.githubusercontent.com/Makkov-design/makkov-harness/main/.github/assets/banner.png" alt="MAKKOV HARNESS: the brand mark between the two words, with routing lines converging from both sides." width="100%"></a>
 </p>
 
 <p align="center">
@@ -11,10 +11,9 @@
 </p>
 
 <p align="center">
-  <b>A designer's harness for AI agents.</b><br>
-  For product, UX and UI designers who build interfaces with AI. Your agent stops guessing which tool to use:<br>
-  a routing map picks the right design skill for every situation, results come back as designed pages,<br>
-  and every third-party plugin is security-reviewed before you get it.
+  <b>Makkov Harness brings design skills to Claude, Codex, Cursor and six other AI agents.</b><br>
+  A routing map matches your request to a skill. Ask your agent to score a page from 0 to 100,<br>
+  extract its design tokens, animate a component or turn an audit into an HTML report.
 </p>
 
 <p align="center">
@@ -46,12 +45,12 @@ AI agents already have hundreds of skills and plugins. The hard part is getting 
 - **Results you can send as they are.** Audits, research, comparisons and plans come back as designed, interactive pages with real tables, charts and navigation, not as a wall of chat text.
 - **Install once, works everywhere.** Add it in the browser once and it follows your account: the desktop app, Claude Code, cloud sessions and every computer you sign in on. Codex, Cursor, Gemini CLI and five more agents get it with one command (`npx makkov-harness`) or one message.
 
-<p align="center"><a href="https://makkov-design.github.io/makkov-harness/#fix"><img src=".github/assets/before-after.gif" alt="Same screen, five skills later: a raw generated CRM screen gets its spacing, alignment, type, colour and motion fixed one skill at a time, the design score climbs from 41 to 96, then a demo cursor tours the finished screen." width="100%"></a></p>
+<p align="center"><a href="https://makkov-design.github.io/makkov-harness/#fix"><img src="https://raw.githubusercontent.com/Makkov-design/makkov-harness/main/.github/assets/before-after.gif" alt="Same screen, five skills later: a raw generated CRM screen gets its spacing, alignment, type, colour and motion fixed one skill at a time, the design score climbs from 41 to 96, then a demo cursor tours the finished screen." width="100%"></a></p>
 <p align="center"><sub>Same screen, five skills later: spacing, alignment, type, colour, motion. <a href="https://makkov-design.github.io/makkov-harness/#fix">Scroll through it live</a>.</sub></p>
 
 ## Design Score: Lighthouse for design
 
-<p align="center"><a href="https://makkov-design.github.io/makkov-harness/score.html"><img src=".github/assets/score-panel.png" alt="The Design Score panel open beside a web page: the score ring with its grade, seven category bars from accessibility to consistency, and the top issues, each with a one-line fix." width="100%"></a></p>
+<p align="center"><a href="https://makkov-design.github.io/makkov-harness/score.html"><img src="https://raw.githubusercontent.com/Makkov-design/makkov-harness/main/.github/assets/score-panel.png" alt="The Design Score panel open beside a web page: the score ring with its grade, seven category bars from accessibility to consistency, and the top issues, each with a one-line fix." width="100%"></a></p>
 
 Score any live page's design from 0 to 100 in one click. Design Score runs 37 checks in seven categories (accessibility, typography, colour, layout and spacing, responsive, motion, consistency), explains every point it takes off and writes a fix prompt for your agent. It runs inside the page, in your browser, and sends none of the page's data anywhere ([what it loads and from where](SECURITY.md#what-the-harness-itself-runs)).
 
@@ -87,7 +86,7 @@ flowchart LR
 
 No commands to memorise and no skill names to remember. The map does the matching; you keep talking about the work.
 
-<p align="center"><a href="https://makkov-design.github.io/makkov-harness/#switch"><img src=".github/assets/routing.gif" alt="The routing board: each design request switches on in turn and its skill name assembles from small blocks: make it feel like Linear to design-md-library, animate this card to animate, review this screen to interfaces, build a landing page to Hallmark." width="100%"></a></p>
+<p align="center"><a href="https://makkov-design.github.io/makkov-harness/#switch"><img src="https://raw.githubusercontent.com/Makkov-design/makkov-harness/main/.github/assets/routing.gif" alt="The routing board: each design request switches on in turn and its skill name assembles from small blocks: make it feel like Linear to design-md-library, animate this card to animate, review this screen to interfaces, build a landing page to Hallmark." width="100%"></a></p>
 
 Design is the core, and the map covers the rest of a designer's day too: "compare these three tools" builds a report page, "install this package" runs the install guard first, "make a release video" renders an MP4 with Hyperframes. The full list is in [`ROUTING.md`](ROUTING.md).
 
@@ -115,7 +114,7 @@ Pick where you work. Each path is four steps.
 
 ### Claude: desktop app, Claude Code, cloud sessions
 
-<p align="center"><img src=".github/assets/install-claude.png" alt="Four steps for Claude: open claude.ai in a browser, Customize then Plugins, Add marketplace with the address Makkov-design/makkov-harness, switch makkov-harness on." width="100%"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/Makkov-design/makkov-harness/main/.github/assets/install-claude.png" alt="Four steps for Claude: open claude.ai in a browser, Customize then Plugins, Add marketplace with the address Makkov-design/makkov-harness, switch makkov-harness on." width="100%"></p>
 
 1. Open **[claude.ai](https://claude.ai)** in a **browser**. The website, not the desktop app: added there, it lands on your account, so every computer and cloud session gets it.
 2. Go to **Customize → Plugins**.
@@ -168,7 +167,7 @@ Use your agent's name: `codex`, `cursor`, `gemini`, `copilot`, `windsurf`, `clin
 
 Use the same `--agent` and `--project` you installed with.
 
-<p align="center"><img src=".github/assets/install-agents.png" alt="Four steps for coding agents: open your agent, paste the install message, answer two questions, restart the agent." width="100%"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/Makkov-design/makkov-harness/main/.github/assets/install-agents.png" alt="Four steps for coding agents: open your agent, paste the install message, answer two questions, restart the agent." width="100%"></p>
 
 Or let your agent do it, in four steps:
 
@@ -206,7 +205,7 @@ What goes where, per tool: [`INSTALL.md`](INSTALL.md) and [`COMPATIBILITY.md`](C
 
 ### ChatGPT, Gemini, Grok, DeepSeek
 
-<p align="center"><img src=".github/assets/install-chat.png" alt="Four steps for chat apps: create a project, upload the files, paste the instructions, ask as usual." width="100%"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/Makkov-design/makkov-harness/main/.github/assets/install-chat.png" alt="Four steps for chat apps: create a project, upload the files, paste the instructions, ask as usual." width="100%"></p>
 
 1. Create a project. ChatGPT calls it Projects, Gemini calls it Gems; in Grok or DeepSeek, attach the files to a chat.
 2. Upload `ROUTING.md` and the skills you use from [`adapters/chat-pack/files/`](adapters/chat-pack/files/), one file per skill with its own name (`html-report.md`, `third-party-install-guard.md`…). Start with html-report (and `html-report-skeleton.html`) and the install guard. [Download every file (ZIP)](https://github.com/Makkov-design/makkov-harness/archive/refs/heads/main.zip): they are in `adapters/chat-pack/files/` inside it.
@@ -227,7 +226,7 @@ That gives you the skills only: no routing map, no install gate and no uninstall
 
 ## Companion plugins, reviewed and pinned
 
-<p align="center"><a href="https://makkov-design.github.io/makkov-harness/#gate"><img src=".github/assets/review.gif" alt="Checked at the gate: a scan line passes down ten reviewed components, each pinned to a version and marked green, with Impeccable yellow; 10 reviewed, 9 green, 1 yellow, 0 red." width="100%"></a></p>
+<p align="center"><a href="https://makkov-design.github.io/makkov-harness/#gate"><img src="https://raw.githubusercontent.com/Makkov-design/makkov-harness/main/.github/assets/review.gif" alt="Checked at the gate: a scan line passes down ten reviewed components, each pinned to a version and marked green, with Impeccable yellow; 10 reviewed, 9 green, 1 yellow, 0 red." width="100%"></a></p>
 
 The best design plugins, in one list. Their code stays in their authors' repositories; the makkov-harness marketplace lists them, pinned to the exact version that was reviewed (verdicts in [`SECURITY.md`](SECURITY.md); Frame Lens is the author's own project, pinned to a commit and marked own), so after adding the marketplace you enable each one with one switch. A newer version appears here only after it is reviewed again. If you already have one of these from its author's own marketplace, keep that one and don't enable it here too, or its skills load twice. Figma's plugin is in Anthropic's official marketplace.
 
@@ -240,7 +239,7 @@ Every verdict is also on [the security index](https://makkov-design.github.io/ma
 | Hallmark | New landing pages and sites that look designed, not generated | [Nutlope/hallmark](https://github.com/Nutlope/hallmark) |
 | Superpowers | Brainstorming before building, debugging, plans | [obra/superpowers](https://github.com/obra/superpowers) |
 | security-audit | Whole-project security review before a launch | [cloudflare/security-audit-skill](https://github.com/cloudflare/security-audit-skill) |
-| Frame Lens | Watch and analyze any video or animation (links, files, websites, Lottie, Figma): measured transcripts, frames, cuts, easing, palette and beats, with starter projects for HyperFrames, Remotion, CSS, After Effects and Lottie. Local and free; Gemini optional | [Makkov-design/framelens](https://github.com/Makkov-design/framelens) (own project) |
+| [Frame Lens](https://makkov-design.github.io/framelens/) | Analyze video and animation locally. Extract frames, cuts, motion, colours and beats or generate starter projects. Gemini analysis is optional. | [Makkov-design/framelens](https://github.com/Makkov-design/framelens) (own project) |
 
 ## Principles
 

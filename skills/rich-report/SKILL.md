@@ -38,7 +38,7 @@ Revisions must edit the existing artifact, not create a new one.
 Linear-inspired: neutral black-and-white surfaces with Linear's lavender-blue accent, minimal, precise, fintech/IT. Reference: getdesign.md/linear.app/design-md. This look is the harness default, so it overrides the generic advice in `artifact-design` to vary palette and fonts per subject, including its warning about common fonts.
 
 - **Surfaces**: dark theme follows Linear's surface ladder (canvas `#010102`, surfaces `#0f1011` to `#18191a`, hairlines `#23252a`, text `#f7f8f8`); light theme is the same ladder inverted (canvas `#fbfbfc`, white cards). Never use true black `#000` as the dark canvas.
-- **Accent**: Linear lavender-blue `#5e6ad2` (as text, links and icons on dark use `#828fff`, in the starter as `--accent-text`). It is the only chromatic color, and it is used sparingly but visibly, only for marks: the recommended or key row marker, the key bar in a chart, the active item and icon in the contents rail, takeaway icons, timeline dots, links, the "recommended" pill, the report ID chip, focus rings. Never as a page, section or card background, never as a large fill, never a second accent hue.
+- **Accent**: Linear lavender-blue `#5e6ad2` (as text, links and icons on dark use `#828fff`, in the starter as `--accent-text`). It is the only chromatic color, and it is used sparingly but visibly, only for marks: the recommended or key row marker, the key bar in a chart, the active item and icon in the contents rail, takeaway icons, timeline dots, links, the "recommended" pill, focus rings. Never as a page, section or card background, never as a large fill, never a second accent hue.
 - **Status color** (green, amber, red) appears only as a small dot inside a pill or as a severity mark, never as a fill, background or heading color.
 - **Depth**: hairline 1px borders and the surface ladder. No drop shadows, no gradients, no glow, no decorative blobs. In dark mode a 1px top edge highlight (`--edge`) on cards.
 - **Type**: Onest (free Google Fonts grotesk with wide script coverage, close to Linear's own face; Inter is avoided because the Impeccable design hook flags it as overused) at 400, 500, 600 only, never 700+. Display headings 600 with strong negative tracking (about -0.035em at hero size, -0.025em for section headings), body 15px, captions 12-13px. JetBrains Mono only for IDs, dates and code tokens. Numbers use tabular figures.
@@ -49,10 +49,10 @@ Linear-inspired: neutral black-and-white surfaces with Linear's lavender-blue ac
 
 ## Anatomy of a page
 
-- **Header**: name of the work, one-line subtitle (what question it answers), date, status or scope chips.
+- Start with the title. Add a subtitle, date, status or scope only when it changes how to read the report. Cut filler, decorative indices, small all-caps headings and repeated captions. Use sentence case and normal tracking for necessary labels.
 - **Key takeaways**: 3-4 cards right under the header with the answer, so a skimming reader gets the result in 10 seconds.
 - **Navigation**: sticky side table of contents on desktop, horizontal chip bar on phone, with the current section highlighted.
-- **Sections**: each opens with a heading that states the conclusion, then a one-sentence plain summary, then the evidence (table, chart, diagram), then optional details collapsed.
+- **Sections**: each opens with a heading that states the conclusion, then the evidence (table, chart, diagram), then optional details collapsed.
 - **Closing sections** when relevant: risks, assumptions, open questions, sources, next steps.
 
 ## Content to component
@@ -85,7 +85,7 @@ Sorting, filtering, tabs, accordions, scenario sliders, copy buttons, scroll-spy
 
 ## Icons
 
-Inline SVG only (stroke 1.5px, `currentColor`, one consistent set, drawn in the `skeleton.html` sprite style). Use them as meaningful markers for sections, statuses and list items. No emoji as markers, no icon fonts (blocked by CSP). Numbering (01, 02) only where the order is real information.
+Inline SVG only (stroke 1.5px, `currentColor`, one consistent set, drawn in the `skeleton.html` sprite style). Use them as meaningful markers for sections, statuses and list items. No emoji as markers, no icon fonts (blocked by CSP). Use Lucide SVGs for every UI arrow. Number steps only when order matters.
 
 ## Truthfulness
 
@@ -109,5 +109,6 @@ Inline SVG only (stroke 1.5px, `currentColor`, one consistent set, drawn in the 
 - [ ] Answer is visible without scrolling; takeaways match the body
 - [ ] Every table is a real table; every process or comparison has a visual
 - [ ] Charts only on real numbers, to scale, readable in both themes
+- [ ] Checked text, CSS and visible controls for Unicode arrows, inconsistent icons and unnecessary labels
 - [ ] Looks specific to this subject, not a template
 - [ ] Phone width fine; both themes fine; no console errors

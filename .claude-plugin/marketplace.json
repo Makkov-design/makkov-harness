@@ -1,12 +1,13 @@
 {
   "name": "makkov-harness",
   "owner": { "name": "Makkov", "url": "https://github.com/Makkov-design" },
-  "description": "A designer's harness for AI agents: curated skills, routing and security-checked companion plugins.",
+  "description": "Design skills for Claude with automatic routing, Design Score and optional companion plugins pinned to specific commits.",
   "plugins": [
     {
       "name": "makkov-harness",
       "source": "./",
-      "description": "Design Score for any page, report pages, install guard, design references, motion, HTML-to-video and a routing map that tells the agent which skill fits which situation.",
+      "description": "Makkov Harness matches design requests to skills in Claude. Score a page from 0 to 100, extract design tokens, animate interfaces and create HTML reports.",
+      "homepage": "https://makkov-design.github.io/makkov-harness/",
       "version": "0.6.4",
       "license": "MIT"
     },
@@ -50,8 +51,8 @@
     {
       "name": "framelens",
       "source": { "source": "github", "repo": "Makkov-design/framelens", "ref": "v2.3.0", "sha": "04227d45d1ac0aec703838b8d6bbb0dd40f0e9d5" },
-      "description": "Frame Lens. Watch and analyze any video or animation (links, files, websites, Lottie, Figma): measured transcripts, frames, cuts, easing, palette and beats, with starter projects for HyperFrames, Remotion, CSS, After Effects and Lottie. Local and free; Gemini optional. Needs ffmpeg and yt-dlp; the Gemini tools need your own key.",
-      "homepage": "https://github.com/Makkov-design/framelens",
+      "description": "Frame Lens analyzes video and animation locally. Extract frames, cuts, motion, colours and beats or generate starter projects. Requires ffmpeg and yt-dlp. Optional Gemini analysis needs your own key.",
+      "homepage": "https://makkov-design.github.io/framelens/",
       "license": "MIT"
     }
   ]

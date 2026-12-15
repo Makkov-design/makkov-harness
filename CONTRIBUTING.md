@@ -34,6 +34,10 @@ The `upstream-watch` workflow runs every Monday and keeps one issue, "Companion 
 - The installers come in three that behave the same: `install/*.sh`, `install/*.ps1` and the Node one (`cli/makkov-harness.mjs`, `install/node/`, the standard library only). A change lands in all three, with a scenario in `install/test/`; the suites run against the Node one with `MAKKOV_IMPL=node`. In a clone, run the Node one as `node cli/makkov-harness.mjs`: `npx makkov-harness` inside this repository does not find the command (the folder is the package itself). Releases: [`docs/release.md`](docs/release.md).
 - No personal data, company names, client details, keys or machine-specific paths.
 
+## Design contributions
+
+For UI, documentation and report templates, follow [Design and review](ROUTING.md#design-and-review). Check the rendered result as well as the source, including labels, Lucide SVG arrows, spacing and corners. Keep both report templates identical.
+
 ## Pull requests
 
 - One topic per PR. Say what changed and how you checked it.

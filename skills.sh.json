@@ -1,0 +1,28 @@
+{
+  "$schema": "https://skills.sh/schemas/skills.sh.schema.json",
+  "groupings": [
+    {
+      "title": "Makkov Harness",
+      "description": "Score live pages, extract design tokens, explore design systems, animate interfaces and build HTML reports.",
+      "skills": [
+        "animate",
+        "animate-expo",
+        "animation-performance",
+        "design-md-library",
+        "design-score",
+        "find-animation-opportunities",
+        "harness-onboarding",
+        "html-report",
+        "hyperframes",
+        "hyperframes-cli",
+        "hyperframes-registry",
+        "improve-animations",
+        "media-use",
+        "rich-report",
+        "slideshow",
+        "style-sampling",
+        "third-party-install-guard"
+      ]
+    }
+  ]
+}
