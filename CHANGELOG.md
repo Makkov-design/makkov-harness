@@ -4,6 +4,10 @@ Every notable change to makkov-harness, newest first. The format follows [Keep a
 
 ## [Unreleased]
 
+### Changed
+
+- Use the Makkov Harness mark for the Claude directory, align the website and social previews, and make README images work in external catalogues.
+
 ## [0.6.4] - 2026-12-07
 
 The install gate stops work less often: the project's own packages pass, and an opt-in agent mode lets the agent review installs itself and ask you only about a risk.

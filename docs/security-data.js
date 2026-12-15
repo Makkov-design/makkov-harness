@@ -168,7 +168,7 @@ window.MH_SECURITY = {
       what: 'Watch and analyze any video or animation (links, files, websites, Lottie, Figma): measured transcripts, frames, cuts, easing, palette and beats, with starter projects for HyperFrames, Remotion, CSS, After Effects and Lottie. Local and free; Gemini optional.',
       component: 'framelens', reviewedVersion: '2.3.0, `04227d4`', reviewed: '2026-11-27', verdict: 'own',
       version: '2.3.0', commit: '04227d4', sha: '04227d45d1ac0aec703838b8d6bbb0dd40f0e9d5', ref: 'v2.3.0',
-      repo: 'Makkov-design/framelens', path: null, homepage: null, npm: null, license: 'MIT', skills: [],
+      repo: 'Makkov-design/framelens', path: null, homepage: 'https://makkov-design.github.io/framelens/', npm: null, license: 'MIT', skills: [],
       runs: null,
       network: 'Links are fetched locally with yt-dlp; the optional Gemini tools send the video URL to Google. The web tool\'s browser goes through a local proxy in Frame Lens that refuses this computer, the local network and cloud metadata addresses (not covered: QUIC, which is off; an administrator\'s browser policy; DNS rebinding behind your own network proxy).',
       telemetry: null,

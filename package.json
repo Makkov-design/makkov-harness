@@ -1,10 +1,12 @@
 {
   "name": "makkov-harness",
   "version": "0.6.4",
-  "description": "A designer's harness for AI agents: installs curated design skills and a situation-to-skill routing map for Codex, Cursor, Gemini CLI, GitHub Copilot, Windsurf, Cline, OpenCode and Aider.",
+  "description": "Install design skills and a routing map for Codex, Cursor, Gemini CLI and five other AI agents. Score pages, extract design tokens and create HTML reports.",
   "keywords": [
     "ai-agents",
     "design",
+    "design-score",
+    "design-tokens",
     "skills",
     "codex",
     "cursor",
@@ -12,7 +14,7 @@
     "copilot",
     "agents-md"
   ],
-  "homepage": "https://github.com/Makkov-design/makkov-harness",
+  "homepage": "https://makkov-design.github.io/makkov-harness/",
   "bugs": "https://github.com/Makkov-design/makkov-harness/issues",
   "repository": {
     "type": "git",
