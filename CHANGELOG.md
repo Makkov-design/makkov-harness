@@ -4,8 +4,15 @@ Every notable change to makkov-harness, newest first. The format follows [Keep a
 
 ## [Unreleased]
 
+## [0.6.5] - 2026-12-15
+
+### Fixed
+
+- An interrupted Cline uninstall could leave empty folders after a reinstall. The Node, shell and PowerShell uninstallers now retain the list of folders they created until cleanup finishes. Folders that already existed are preserved.
+
 ### Changed
 
+- Update design and report guidance for headings, icons, spacing and continuous corners.
 - Use the Makkov Harness mark for the Claude directory, align the website and social previews, and make README images work in external catalogues.
 
 ## [0.6.4] - 2026-12-07
@@ -362,7 +369,8 @@ The first public release.
 - A weekly upstream watch that flags new versions of the pinned companions in one issue.
 - The website on GitHub Pages, the brand mark and wordmark, an MIT license, issue and pull request templates and a code of conduct.
 
-[Unreleased]: https://github.com/Makkov-design/makkov-harness/compare/v0.6.4...HEAD
+[Unreleased]: https://github.com/Makkov-design/makkov-harness/compare/v0.6.5...HEAD
+[0.6.5]: https://github.com/Makkov-design/makkov-harness/compare/v0.6.4...v0.6.5
 [0.6.4]: https://github.com/Makkov-design/makkov-harness/compare/v0.6.3...v0.6.4
 [0.6.3]: https://github.com/Makkov-design/makkov-harness/compare/v0.6.2...v0.6.3
 [0.6.2]: https://github.com/Makkov-design/makkov-harness/compare/v0.6.1...v0.6.2

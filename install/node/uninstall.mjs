@@ -182,11 +182,10 @@ export function uninstall({ repo, agent, project, dry, follow, out }) {
     else if (!dry) s(`your ${rules} as it was before the first install is kept in ${rulesBackup} (it differs from the file now)`);
   }
 
-  // 4. The manifest, then the folders the install created, once empty (deepest first). A folder still in use is
-  // handed on to another install in the same place, so the last uninstall takes it away.
+  // 4. Keep the manifest until empty folders are removed (deepest first) or handed on to other installs.
+  // Otherwise an interruption loses which folders we created, and a reinstall treats them as yours.
   const createdDirs = lines.filter((l) => l.startsWith('created_dir=')).map((l) => l.slice(12)).filter(Boolean)
     .sort((a, b) => b.length - a.length || (a < b ? 1 : a > b ? -1 : 0));
-  if (!dry) fs.rmSync(manifest, { force: true });
   const left = [];
   for (const r of createdDirs) {
     const d = L.join(base, ...r.split('/'));
@@ -205,6 +204,8 @@ export function uninstall({ repo, agent, project, dry, follow, out }) {
       }
     };
     sweep(state);
+    fs.rmSync(manifest, { force: true });
+    L.checkpoint('u-manifest');
     if (fs.readdirSync(state).length === 0) fs.rmdirSync(state);
     // The lock is still in it: the release takes the folder away once the lock is gone, if nothing else is left.
     dropState = true;

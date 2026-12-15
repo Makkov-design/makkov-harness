@@ -311,6 +311,23 @@ try {
   }
   Remove-Item $src -Recurse -Force
 
+  # Stop at manifest deletion. A reinstall must not mistake leftover folders for the user's.
+  foreach ($kind in 'absent', 'existing') {
+    $h = New-Temp; $proj = New-Temp; $env:USERPROFILE = $h
+    Write-Output "cline interrupted uninstall ($kind folders)"
+    if ($kind -eq 'existing') { New-Item -ItemType Directory -Force (Join-Path $proj '.cline\skills') | Out-Null }
+    $before = Tree $proj
+    & $inst -Agent cline -Project $proj | Out-Null
+    $env:MAKKOV_HARNESS_TEST = '1'; $env:MAKKOV_HARNESS_TEST_STOP = 'u-manifest'
+    try { & $uninst -Agent cline -Project $proj 2>$null | Out-Null }
+    finally { Remove-Item Env:\MAKKOV_HARNESS_TEST, Env:\MAKKOV_HARNESS_TEST_STOP }
+    Check 'stopped after deleting the manifest' { $LASTEXITCODE -eq 1 -and -not (Test-Path (Join-Path $proj '.makkov-harness\install-cline.txt')) }
+    & $inst -Agent cline -Project $proj | Out-Null
+    & $uninst -Agent cline -Project $proj | Out-Null
+    Check 'only the original folders remain' { (Tree $proj) -eq $before }
+    $env:USERPROFILE = $realHome; Remove-Item $h, $proj -Recurse -Force
+  }
+
   # An install made by the released 0.5.0 installer: this version updates it and uninstalls it cleanly.
   $old = New-HarnessCopy; Copy-Item (Join-Path $repo 'install\test\legacy-0.5.0\install.ps1') (Join-Path $old 'install\install.ps1') -Force
   $oInst = Join-Path $old 'install\install.ps1'

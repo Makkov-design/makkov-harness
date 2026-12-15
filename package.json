@@ -1,6 +1,6 @@
 {
   "name": "makkov-harness",
-  "version": "0.6.4",
+  "version": "0.6.5",
   "description": "Install design skills and a routing map for Codex, Cursor, Gemini CLI and five other AI agents. Score pages, extract design tokens and create HTML reports.",
   "keywords": [
     "ai-agents",

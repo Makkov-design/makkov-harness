@@ -1,7 +1,7 @@
 {
   "name": "makkov-harness",
   "description": "Makkov Harness matches design requests to skills in Claude. Score a page from 0 to 100, extract design tokens, animate interfaces and create HTML reports.",
-  "version": "0.6.4",
+  "version": "0.6.5",
   "author": { "name": "Makkov", "url": "https://github.com/Makkov-design" },
   "homepage": "https://makkov-design.github.io/makkov-harness/",
   "icon": "./docs/img/mark-512.png",
