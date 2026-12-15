@@ -29,6 +29,14 @@ Pick the skill by the situation. A skill named here can be invoked by name even 
 | Figma: design to code, code to Figma | Figma plugin and connector | Figma's official plugin |
 | Study any video or animation (YouTube and other links, files, a website's motion, Lottie, Figma): summary, transcript, frames, cuts, motion reference, export | Frame Lens (`framelens`: start with `plan`) | github.com/Makkov-design/framelens (local and free with ffmpeg and yt-dlp; Gemini tools need the user's own key) |
 
+## Design and review
+
+Apply these checks when creating or reviewing sites, interfaces, project docs and personal notes.
+
+- Lead with the point. Cut filler, repeated captions, decorative numbers and small all-caps headings above titles. Keep useful labels in sentence case with normal letter spacing.
+- Use Lucide SVGs for every UI arrow, with one consistent size and stroke per context. Check markup, CSS-generated content and rendered states for stray Unicode arrows or mixed icon styles.
+- Use the project's spacing and radius scales. If absent, define a small set of steps and reuse them. Use continuous corners on iOS and set smoothing to 100% in tools that offer it. On the web use `corner-shape: squircle` where supported, with `border-radius` as a fallback. Check both renderings. Never describe a fallback as 100% smoothing.
+
 ## Rules of thumb
 
 - Never run two audits of the same screen: interfaces covers correctness, Impeccable covers creative direction.

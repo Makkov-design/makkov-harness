@@ -62,6 +62,12 @@ Use the first one this agent has. The exact snippets are in `reference/running-t
 
 Read the judged criteria in `rubric.md`: hierarchy, primary action clarity, density, component consistency, polish. Look at the page (a screenshot at each viewport you measured), score each criterion 0–10 against the anchors, and write one line of evidence that points at something visible ("the hero has three buttons of equal weight"). Report `Judged 36/50` next to the measured score, not inside it. With only a screenshot or a Figma frame, this is the whole report: say "Judged only: no measurement was possible" and give no measured numbers.
 
+When reviewing or fixing a design, also check the following by eye. Keep these notes separate from the scores and preserve the original values in token exports.
+
+- Flag filler, duplicate captions, decorative indices, small all-caps headings above titles and widely tracked labels. Use sentence case and normal tracking for necessary labels.
+- Check every UI arrow across states. Use consistent Lucide SVGs. Look for Unicode arrows in the markup and CSS, including generated content.
+- Check spacing and radii against reusable steps. Verify continuous corners on iOS and 100% smoothing where the design tool supports it. For web layouts, inspect the squircle shape and the ordinary rounded fallback. Never infer a smoothing percentage from a screenshot.
+
 ## 4. Report
 
 - **Claude with Artifacts**: load `rich-report` and build one page from the result: score and grade per viewport, the seven categories as bars, the top issues as a table (severity, what, where, fix, points), what was skipped and why, the judged pass, and before → after once there is one.
