@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/Makkov-design/makkov-harness/stargazers"><img src="https://img.shields.io/github/stars/Makkov-design/makkov-harness?style=flat-square&color=2f4fd8&label=stars" alt="GitHub stars"></a>
+  <a href="https://github.com/Makkov-design/makkov-harness"><img src="https://img.shields.io/github/stars/Makkov-design/makkov-harness?style=flat-square&color=2f4fd8&label=stars" alt="GitHub stars"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-0b0d12?style=flat-square" alt="MIT license"></a>
   <a href="SECURITY.md"><img src="https://img.shields.io/badge/companions-reviewed%20%26%20pinned-f2b31d?style=flat-square" alt="Companion plugins reviewed and pinned"></a>
   <a href="COMPATIBILITY.md"><img src="https://img.shields.io/badge/installs%20in-9%20agents-2f4fd8?style=flat-square" alt="Installs in 9 agents: installer tested in CI for 8, used by hand in Claude Code"></a>
@@ -250,7 +250,7 @@ Every verdict is also on [the security index](https://makkov-design.github.io/ma
 
 ## Like it? Star it and pass it on
 
-If the harness saved you one wrong tool, one unchecked install or one wall of chat text, **[give it a star ⭐](https://github.com/Makkov-design/makkov-harness/stargazers)**. Stars are how other designers find it, and they tell me which direction to keep building.
+If the harness saved you one wrong tool, one unchecked install or one wall of chat text, **[give it a star ⭐](https://github.com/Makkov-design/makkov-harness)**. Stars are how other designers find it, and they tell me which direction to keep building.
 
 - **Share it** with a designer friend or your team: the link [makkov-design.github.io/makkov-harness](https://makkov-design.github.io/makkov-harness/) explains it in one screen.
 - **Ideas, bugs, a skill you want routed?** [Open an issue](https://github.com/Makkov-design/makkov-harness/issues). Pull requests are welcome: see [`CONTRIBUTING.md`](CONTRIBUTING.md).
