@@ -43,6 +43,8 @@ Changed:
   skills/media-use/audio/scripts/lib/openverse.mjs         (0.3.0) optional Openverse API keys with a cached token
   skills/media-use/audio/scripts/lib/tts.mjs               (0.3.4) the CLI it starts is the pinned release
   skills/media-use/audio/scripts/gemini-pipeline.test.mjs  (0.3.4) checks the pinned CLI
+                                                           (0.6.6) runs from a folder with a space in its path
+  skills/media-use/audio/scripts/wait-bgm.test.mjs         (0.6.6) runs from a folder with a space in its path
   skills/media-use/audio/scripts/lyria-recipe.py           (0.6.0) points at the setup command
   skills/media-use/references/meta.md                      (0.3.4, 0.5.0) usage telemetry, and the CLI's, off unless opted in
   skills/media-use/references/resolve.md                   (0.3.1) the sfx row names the audio engine

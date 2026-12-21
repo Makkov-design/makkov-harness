@@ -1,9 +1,11 @@
+// Changed by makkov-harness (see NOTICE at the repository root); the original is HeyGen's, Apache-2.0.
 import assert from "node:assert/strict";
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
 import { test } from "node:test";
+import { fileURLToPath } from "node:url";
 import { runInNewContext } from "node:vm";
 
 const source = readFileSync(new URL("./wait-bgm.mjs", import.meta.url), "utf8");
@@ -81,7 +83,7 @@ test("records locally made music as generated once it is ready", () => {
         bgm_mode: "detached-single",
       }),
     );
-    const script = new URL("./wait-bgm.mjs", import.meta.url).pathname;
+    const script = fileURLToPath(new URL("./wait-bgm.mjs", import.meta.url));
     const args = ["--audio-meta", join(dir, "audio_meta.json"), "--hyperframes", dir];
 
     const run = spawnSync(process.execPath, [script, ...args, "--timeout-ms", "1000"], {
