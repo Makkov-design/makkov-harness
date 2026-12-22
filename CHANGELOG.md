@@ -4,6 +4,16 @@ Every notable change to makkov-harness, newest first. The format follows [Keep a
 
 ## [Unreleased]
 
+## [0.6.6] - 2026-12-22
+
+Ask for Apple's Liquid Glass in React, and your agent builds it with the Glisse component library instead of hand-rolled blur.
+
+### Added
+
+- `glisse`, Kelvin Zhang's skill for [Glisse](https://glisse.kelvinzhang.ca), copied unmodified with its MIT license from [0kzh/glisse](https://github.com/0kzh/glisse) at `91ea5e9`. It picks the right Glisse component (glass surfaces, buttons, switches, sliders, segmented controls, tab bars, menus, sheets, dialogs, sidebars), sets controlled state, themes with `--lg-*` custom properties, marks the backdrop the glass bends, and converts an existing UI to Liquid Glass. `ROUTING.md` sends Liquid Glass, iOS 26 / macOS Tahoe glass and projects that use `glisse` to it.
+- Reviewed with `third-party-install-guard`: green, a text-only skill with no scripts. The `glisse` npm package it adds to a project is separate code and gets its own review before that install. `SECURITY.md`, `CREDITS.md`, `NOTICE`, the security index and the weekly upstream check list it.
+- Two situations in the catalog and the router ("Apple-style Liquid Glass in React", "Turn an existing UI into Liquid Glass"), 74 in all. The skills-only route (`npx skills add Makkov-design/makkov-harness`) now copies 18 skills.
+
 ## [0.6.5] - 2026-12-15
 
 ### Fixed
@@ -369,7 +379,8 @@ The first public release.
 - A weekly upstream watch that flags new versions of the pinned companions in one issue.
 - The website on GitHub Pages, the brand mark and wordmark, an MIT license, issue and pull request templates and a code of conduct.
 
-[Unreleased]: https://github.com/Makkov-design/makkov-harness/compare/v0.6.5...HEAD
+[Unreleased]: https://github.com/Makkov-design/makkov-harness/compare/v0.6.6...HEAD
+[0.6.6]: https://github.com/Makkov-design/makkov-harness/compare/v0.6.5...v0.6.6
 [0.6.5]: https://github.com/Makkov-design/makkov-harness/compare/v0.6.4...v0.6.5
 [0.6.4]: https://github.com/Makkov-design/makkov-harness/compare/v0.6.3...v0.6.4
 [0.6.3]: https://github.com/Makkov-design/makkov-harness/compare/v0.6.2...v0.6.3

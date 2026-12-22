@@ -170,7 +170,8 @@
     0.9 usage, tokens, token usage, how many tokens, tokens used, cost, spend, spent, credits, limits, where did the tokens go
     0.9 skill, own skill, custom skill, make a skill, write a skill, new skill, skill creator, create a skill
     0.9 claude md, project brief, project rules, agents md, init, initialize, project instructions, house rules, conventions
-    0.9 design md, design description, document the design, design documentation, style guide`;
+    0.9 design md, design description, document the design, design documentation, style guide
+    0.9* liquid glass, glisse, apple glass, apple style glass, ios 26, macos tahoe`;
 
   // A phrase matches its words in order, each allowing a plural or -ed/-ing ending. In a phrase with two or more
   // real words, a small word is an open slot ("where should I add motion" also reads "where could we add motion").

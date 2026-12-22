@@ -3,6 +3,7 @@
   "vendored": [
     { "name": "Emil Kowalski skills", "security": "Emil Kowalski skills", "repo": "emilkowalski/skills", "sha": "f1090be", "copiedTo": "skills/animate, animate-expo, animation-performance, improve-animations, find-animation-opportunities" },
     { "name": "Hyperframes skills", "security": "Hyperframes skills", "repo": "heygen-com/hyperframes", "path": "skills", "sha": "d21877e", "copiedTo": "skills/hyperframes, hyperframes-cli, hyperframes-registry, media-use, slideshow, style-sampling" },
+    { "name": "Glisse skill", "security": "Glisse skill (Kelvin Zhang)", "repo": "0kzh/glisse", "path": "skills/glisse", "sha": "91ea5e9", "copiedTo": "skills/glisse" },
     { "name": "awesome-design-md", "security": "awesome-design-md", "repo": "VoltAgent/awesome-design-md", "path": "design-md", "sha": "fcc70284932276d085f01ef9f83edde90b1258cb", "copiedTo": "fetched by skills/design-md-library at this commit" }
   ],
   "npm": [
