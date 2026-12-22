@@ -5,6 +5,7 @@ import { mkdtempSync, writeFileSync, readFileSync, mkdirSync, rmSync } from "nod
 import { join } from "node:path";
 import { tmpdir } from "node:os";
 import { spawnSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
 
 // Exercise the actual engine and provider together; only the paid API and
 // external audio tools are fixtures. This is not a live synthesis/render test.
@@ -82,7 +83,7 @@ fs.writeFileSync(path.join(args[args.indexOf('--dir')+1], 'transcript.json'), JS
         [
           "--import",
           preload,
-          new URL("./audio.mjs", import.meta.url).pathname,
+          fileURLToPath(new URL("./audio.mjs", import.meta.url)),
           "--hyperframes",
           dir,
           "--only",
