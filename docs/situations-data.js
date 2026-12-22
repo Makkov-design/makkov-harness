@@ -59,6 +59,8 @@ window.SITUATIONS = {
     { id: 'figma', title: 'Figma', note: 'Usually it is enough to paste the link and describe the task.', rows: [
       ['Build a screen from a mockup', 'Turns the mockup into code with the project’s tokens and components', 'figma:figma-design-to-code', 'Paste the frame link', '<figma frame link> Build this screen with our existing components.'],
       ['Pixel-close from an image or mockup', 'Builds and checks it side by side with the design', 'interfaces:build-design', '/interfaces:build-design', '/interfaces:build-design from mock.png, check it side by side'],
+      ['Apple-style Liquid Glass in React', 'Glass surfaces, buttons, sheets, tab bars and menus from the Glisse library, over a real backdrop', 'glisse', 'Say “liquid glass …”', 'Build a now-playing card in Liquid Glass over the album artwork, with play and skip buttons.'],
+      ['Turn an existing UI into Liquid Glass', 'Swaps each control for its Glisse counterpart and keeps state, labels and layout', 'glisse', 'Say “convert to liquid glass”', 'Convert the settings page in src/settings to Liquid Glass with Glisse.'],
       ['Move a screen from code into Figma', 'Assembles the screen in Figma from design-system components', 'figma:figma-generate-design', '/figma:figma-generate-design', 'Push the settings page into my Figma file using our library.'],
       ['A component library in Figma', 'Variables, tokens and variants from code', 'figma:figma-generate-library', '/figma:figma-generate-library', 'Build a Figma library from tokens.css: variables, light and dark modes.'],
       ['A diagram or flow in FigJam', 'A diagram from a description', 'figma:figma-generate-diagram', '/figma:figma-generate-diagram', 'Draw our signup flow in FigJam, with the error branches.'],
@@ -110,7 +112,7 @@ window.SITUATIONS = {
 window.SITUATIONS.source = (skill) => {
   const s = skill.toLowerCase();
   if (/^(superpowers|interfaces|impeccable|hallmark|security-audit|framelens)/.test(s)) return 'companion';
-  if (/^(animate|animation-performance|improve-animations|find-animation|rich-report|design-md-library|design-score|third-party-install-guard|hyperframes)/.test(s)) return 'harness';
+  if (/^(animate|animation-performance|improve-animations|find-animation|rich-report|design-md-library|design-score|third-party-install-guard|hyperframes|glisse)/.test(s)) return 'harness';
   if (/^(figma|product-management)/.test(s)) return 'plugin';
   return 'claude';
 };

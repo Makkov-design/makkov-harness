@@ -90,7 +90,7 @@ No commands to memorise and no skill names to remember. The map does the matchin
 
 Design is the core, and the map covers the rest of a designer's day too: "compare these three tools" builds a report page, "install this package" runs the install guard first, "make a release video" renders an MP4 with Hyperframes. The full list is in [`ROUTING.md`](ROUTING.md).
 
-Not sure which one you need? [Ask the router](https://makkov-design.github.io/makkov-harness/situations.html): describe the task in your own words and it finds the skill, how to call it and a prompt to paste. It matches in your browser, against all 72 situations, and nothing you type leaves the page.
+Not sure which one you need? [Ask the router](https://makkov-design.github.io/makkov-harness/situations.html): describe the task in your own words and it finds the skill, how to call it and a prompt to paste. It matches in your browser, against all 74 situations, and nothing you type leaves the page.
 
 ## What's inside
 
@@ -102,6 +102,7 @@ Not sure which one you need? [Ask the router](https://makkov-design.github.io/ma
 | `rich-report` | Turns research, plans and audits into a designed, interactive report page (Claude Artifacts) |
 | `html-report` | The same reports as one self-contained HTML file, for every other agent |
 | `third-party-install-guard` | Reviews any package, plugin, skill or MCP server for malware and risky behavior **before** it is installed, with a green, yellow or red verdict |
+| `glisse` | Apple's Liquid Glass in React: glass surfaces, buttons, sheets, tab bars and menus from the Glisse library, by Kelvin Zhang |
 | `hyperframes` + 5 helpers | HTML to video: promo clips, release videos, animated slides, by HeyGen |
 | `harness-onboarding` | A few questions, then the harness is tuned to you: language, role, tools |
 | `ROUTING.md` | The "situation → skill" map, loaded automatically in Claude and added to your instructions file elsewhere |
@@ -216,7 +217,7 @@ A chat app cannot run installers or hooks, and rich-report needs Claude: you get
 
 ### Only the skills, with the skills CLI
 
-The harness is also [listed on skills.sh](https://skills.sh/makkov-design/makkov-harness), so the `skills` CLI from Vercel can copy its 17 skills into any agent it supports:
+The harness is also [listed on skills.sh](https://skills.sh/makkov-design/makkov-harness), so the `skills` CLI from Vercel can copy its 18 skills into any agent it supports:
 
 ```
 npx skills add Makkov-design/makkov-harness
