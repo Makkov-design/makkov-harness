@@ -227,7 +227,7 @@ That gives you the skills only: no routing map, no install gate and no uninstall
 
 ## Companion plugins, reviewed and pinned
 
-<p align="center"><a href="https://makkov-design.github.io/makkov-harness/#gate"><img src="https://raw.githubusercontent.com/Makkov-design/makkov-harness/main/.github/assets/review.gif" alt="Checked at the gate: a scan line passes down ten reviewed components, each pinned to a version and marked green, with Impeccable yellow; 10 reviewed, 9 green, 1 yellow, 0 red." width="100%"></a></p>
+<p align="center"><a href="https://makkov-design.github.io/makkov-harness/#gate"><img src="https://raw.githubusercontent.com/Makkov-design/makkov-harness/main/.github/assets/review.gif" alt="Checked at the gate: a scan line passes down eleven reviewed components, each pinned to a version and marked green, with Impeccable yellow; 11 reviewed, 10 green, 1 yellow, 0 red." width="100%"></a></p>
 
 The best design plugins, in one list. Their code stays in their authors' repositories; the makkov-harness marketplace lists them, pinned to the exact version that was reviewed (verdicts in [`SECURITY.md`](SECURITY.md); Frame Lens is the author's own project, pinned to a commit and marked own), so after adding the marketplace you enable each one with one switch. A newer version appears here only after it is reviewed again. If you already have one of these from its author's own marketplace, keep that one and don't enable it here too, or its skills load twice. Figma's plugin is in Anthropic's official marketplace.
 
