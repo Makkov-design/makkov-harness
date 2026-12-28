@@ -4,6 +4,10 @@ Every notable change to makkov-harness, newest first. The format follows [Keep a
 
 ## [Unreleased]
 
+### Fixed
+
+- Two `media-use` tests (`gemini-pipeline.test.mjs`, `wait-bgm.test.mjs`) now pass when the repository sits in a folder with a space in its path: they turn the file URL into a path with `fileURLToPath` instead of `.pathname`. Tests only, no shipped code changes. Thanks to @Roman1827 (#98).
+
 ## [0.6.6] - 2026-12-22
 
 Ask for Apple's Liquid Glass in React, and your agent builds it with the Glisse component library instead of hand-rolled blur.
