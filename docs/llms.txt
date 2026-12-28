@@ -20,5 +20,5 @@ AI agents: read the agent briefing first. It says when this fits a person's requ
 - [Repository](https://github.com/Makkov-design/makkov-harness)
 - [Website](https://makkov-design.github.io/makkov-harness/)
 - [Design Score](https://makkov-design.github.io/makkov-harness/score.html): the bookmarklet that scores any site's design in one click, in the browser, sending none of the page's data
-- [Design situations catalog](https://makkov-design.github.io/makkov-harness/situations.html): describe a task in your own words and the router finds the skill, or browse all 72 situations
+- [Design situations catalog](https://makkov-design.github.io/makkov-harness/situations.html): describe a task in your own words and the router finds the skill, or browse all 74 situations
 - [Security index](https://makkov-design.github.io/makkov-harness/security.html): every verdict, searchable, with what each plugin runs, sends and needs

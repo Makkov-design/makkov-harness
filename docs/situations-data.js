@@ -19,6 +19,8 @@ window.SITUATIONS = {
       ['I need a spec or PRD', 'A feature spec with requirements and acceptance criteria', 'product-management:write-spec', '/product-management:write-spec', 'Write a PRD for dark mode in our mobile app, with acceptance criteria.'],
       ['A new landing page, promo page or site', '51 themes and 21 page structures without the AI look; a linter checks every edit', 'hallmark', '/hallmark', 'Build a landing page for my type foundry. Calm, editorial, one strong signup action.'],
       ['Redo an existing page', 'A full redesign that keeps the content; only when you ask for it', 'hallmark redesign', '/hallmark redesign', '/hallmark redesign site/index.html'],
+      ['Apple-style Liquid Glass in React', 'Glass surfaces, buttons, sheets, tab bars and menus from the Glisse library, over a real backdrop', 'glisse', 'Say “liquid glass …”', 'Build a now-playing card in Liquid Glass over the album artwork, with play and skip buttons.'],
+      ['Turn an existing UI into Liquid Glass', 'Swaps each control for its Glisse counterpart and keeps state, labels and layout', 'glisse', 'Say “convert to liquid glass”', 'Convert the settings page in src/settings to Liquid Glass with Glisse.'],
       ['Design the UX before code', 'Thinks through flows and screens before anything is built', 'impeccable shape', '/impeccable shape', 'Shape the checkout flow for a one-product store before we design screens.']
     ]},
     { id: 'review', title: 'Audit and polish', note: 'The screen exists: find the problems and finish it properly.', rows: [
@@ -110,7 +112,7 @@ window.SITUATIONS = {
 window.SITUATIONS.source = (skill) => {
   const s = skill.toLowerCase();
   if (/^(superpowers|interfaces|impeccable|hallmark|security-audit|framelens)/.test(s)) return 'companion';
-  if (/^(animate|animation-performance|improve-animations|find-animation|rich-report|design-md-library|design-score|third-party-install-guard|hyperframes)/.test(s)) return 'harness';
+  if (/^(animate|animation-performance|improve-animations|find-animation|rich-report|design-md-library|design-score|third-party-install-guard|hyperframes|glisse)/.test(s)) return 'harness';
   if (/^(figma|product-management)/.test(s)) return 'plugin';
   return 'claude';
 };
